@@ -12,7 +12,7 @@ import { LICENSING_RULES_QUESTIONS } from './licensing_rules.js';
 import { ACCIDENTS_SAFETY_QUESTIONS } from './accidents_safety.js';
 
 /**
- * 全12分野・全249問 総合問題バンク
+ * 全12分野・全250問 総合問題バンク
  */
 export const ALL_QUESTIONS = [
   ...SIGNALS_QUESTIONS,

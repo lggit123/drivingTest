@@ -12,8 +12,14 @@ export function renderHeader(activeTab, langMode) {
     { id: 'mock', ja: '模擬試験', zh: '模拟考' },
     { id: 'signs', ja: '標識図鑑', zh: '标志图鉴' },
     { id: 'cheatsheet', ja: '速査・ガイド', zh: '速查指南' },
-    { id: 'notebook', ja: '錯題・記録', zh: '错题记录', badge: stats.mistakeCount }
+    { id: 'notebook', ja: '誤答・記録', zh: '错题记录', badge: stats.mistakeCount }
   ];
+
+  const brandSub = langMode === 'ja'
+    ? '50問新制・日中バイリンガル問題集'
+    : langMode === 'zh'
+    ? '50题新制 · 中日双语题库'
+    : '50問新制 · 日中双语题库';
 
   return `
     <div class="header-inner">
@@ -29,7 +35,7 @@ export function renderHeader(activeTab, langMode) {
         </span>
         <span class="brand-text">
           <span class="brand-title">${langMode === 'zh' ? '外免切替 知识确认' : '外免切替 知識確認'}</span>
-          <span class="brand-sub">50問新制 · 日中双语题库</span>
+          <span class="brand-sub">${brandSub}</span>
         </span>
       </button>
 
@@ -38,18 +44,19 @@ export function renderHeader(activeTab, langMode) {
           <button type="button"
             id="nav-${item.id}"
             class="nav-btn ${activeTab === item.id ? 'active' : ''}"
+            ${activeTab === item.id ? 'aria-current="page"' : ''}
             data-action="nav"
             data-tab="${item.id}">
-            <span>${langMode === 'ja' ? item.ja : langMode === 'zh' ? item.zh : `${item.ja}`}</span>
+            <span>${langMode === 'zh' ? item.zh : item.ja}</span>
             ${item.badge > 0 ? `<span class="nav-badge">${item.badge}</span>` : ''}
           </button>
         `).join('')}
       </nav>
 
       <div class="lang-switcher" role="group" aria-label="Language display mode">
-        <button type="button" id="lang-bi" class="lang-btn ${langMode === 'bi' ? 'active' : ''}" data-action="set-lang" data-lang="bi">日中</button>
-        <button type="button" id="lang-ja" class="lang-btn ${langMode === 'ja' ? 'active' : ''}" data-action="set-lang" data-lang="ja">日本語</button>
-        <button type="button" id="lang-zh" class="lang-btn ${langMode === 'zh' ? 'active' : ''}" data-action="set-lang" data-lang="zh">中文</button>
+        <button type="button" id="lang-bi" class="lang-btn ${langMode === 'bi' ? 'active' : ''}" aria-pressed="${langMode === 'bi'}" data-action="set-lang" data-lang="bi">日中</button>
+        <button type="button" id="lang-ja" class="lang-btn ${langMode === 'ja' ? 'active' : ''}" aria-pressed="${langMode === 'ja'}" data-action="set-lang" data-lang="ja">日本語</button>
+        <button type="button" id="lang-zh" class="lang-btn ${langMode === 'zh' ? 'active' : ''}" aria-pressed="${langMode === 'zh'}" data-action="set-lang" data-lang="zh">中文</button>
       </div>
     </div>
   `;
@@ -79,7 +86,7 @@ export function renderHome(langMode) {
             ${biText('50問 本番模擬を開始', '开始50题全真模拟', langMode)}
           </button>
           <button type="button" id="btn-start-all-practice" class="btn btn-secondary" data-action="start-practice" data-type="all">
-            ${biText('全250問 ランダム練習', '全250题随机刷题', langMode)}
+            ${biText(`全${stats.total}問 ランダム練習`, `全${stats.total}题随机刷题`, langMode)}
           </button>
           <button type="button" id="btn-start-mock-15" class="btn btn-secondary" data-action="start-mock" data-mode="15">
             ${biText('15問ミニ模擬', '15题速测', langMode)}
@@ -98,11 +105,11 @@ export function renderHome(langMode) {
         </div>
         <div class="metric-box">
           <div class="metric-value">${stats.mistakeCount}</div>
-          <div class="metric-label">${uiLabel('錯題ノート', '待攻克错题', langMode)}</div>
+          <div class="metric-label">${uiLabel('誤答ノート', '待攻克错题', langMode)}</div>
         </div>
         <div class="metric-box">
           <div class="metric-value">${stats.passedExams} / ${stats.totalFullExams}</div>
-          <div class="metric-label">${uiLabel('模擬合格', '模拟考合格', langMode)}</div>
+          <div class="metric-label">${uiLabel('50問模擬合格', '50题模拟合格', langMode)}</div>
         </div>
       </div>
     </section>
@@ -145,7 +152,7 @@ export function renderHome(langMode) {
         <span class="deck-tag ${stats.mistakeCount > 0 ? 'danger' : ''}">${stats.mistakeCount > 0 ? uiLabel('弱点克服', '精准复盘', langMode) : uiLabel('図鑑クイズ', '标志速记', langMode)}</span>
         <div class="deck-title">
           ${stats.mistakeCount > 0
-            ? biText('錯題ノートを一気に復習', '错题本集中攻坚', langMode)
+            ? biText('誤答ノートを一気に復習', '错题本集中攻坚', langMode)
             : biText('道路標識図鑑・4択テスト', '道路标志图鉴与快闪测验', langMode)}
         </div>
         <div class="deck-meta">
@@ -157,7 +164,7 @@ export function renderHome(langMode) {
 
     <div class="section-header">
       <div>
-        <h2 class="section-title">${biText('分野別練習（全12分野・250問）', '12大考点分类练习（全250题）', langMode)}</h2>
+        <h2 class="section-title">${biText(`分野別練習（全12分野・${stats.total}問）`, `12大考点分类练习（全${stats.total}题）`, langMode)}</h2>
         <p class="section-subtitle">${uiLabel('各分野をクリックして即座に練習を開始できます（解説・日中対訳つき）', '点击任意考点分类立即开始刷题，每题均配精准中日双语解析', langMode)}</p>
       </div>
     </div>
@@ -200,9 +207,12 @@ export function renderPractice(session, langMode) {
   // Completed session summary
   if (session.finished) {
     const total = session.questions.length;
-    const correct = session.results.filter(r => r.correct).length;
-    const pct = Math.round((correct / total) * 100);
-    const wrongItems = session.results.filter(r => !r.correct);
+    const entries = Object.values(session.answersByIndex || {});
+    const answeredCount = entries.length;
+    const skippedCount = Math.max(0, total - answeredCount);
+    const correct = entries.filter(r => r.correct).length;
+    const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const wrongItems = entries.filter(r => !r.correct);
 
     return `
       <div class="result-banner ${pct >= 90 ? 'passed' : 'failed'}">
@@ -210,7 +220,10 @@ export function renderPractice(session, langMode) {
           ${pct >= 90 ? biText('練習完了！素晴らしい正答率です', '练习完成！达到90%合格线', langMode) : biText('練習完了！誤答を復習しましょう', '练习完成！建议复盘错题', langMode)}
         </div>
         <div class="result-score">${correct} <span>/ ${total} (${pct}%)</span></div>
-        <p class="section-subtitle">${biText(session.titleJa, session.titleZh, langMode)}</p>
+        <p class="section-subtitle">
+          ${biText(session.titleJa, session.titleZh, langMode)}
+          ${skippedCount > 0 ? ` · ${uiLabel(`スキップ ${skippedCount}問`, `跳过 ${skippedCount}题`, langMode)}` : ''}
+        </p>
         <div class="hero-actions" style="justify-content:center;margin-top:20px;">
           <button type="button" class="btn btn-primary" data-action="restart-practice">${biText('もう一度練習する', '重新练习本组', langMode)}</button>
           ${wrongItems.length > 0 ? `<button type="button" class="btn btn-secondary" data-action="practice-session-wrongs">${biText(`今回の誤答(${wrongItems.length}問)のみ復習`, `仅重练本次错题(${wrongItems.length}题)`, langMode)}</button>` : ''}
@@ -223,8 +236,10 @@ export function renderPractice(session, langMode) {
   const q = session.questions[session.index];
   const cat = CATEGORY_MAP[q.category];
   const sign = q.signId ? SIGN_MAP[q.signId] : null;
-  const answered = session.currentAnswer !== null;
-  const isCorrect = answered && session.currentAnswer === q.answer;
+  const recorded = session.answersByIndex?.[session.index] || null;
+  const answered = recorded !== null;
+  const userAns = recorded ? recorded.userAnswer : null;
+  const isCorrect = answered && recorded.correct;
   const bookmarked = store.isBookmarked(q.id);
   const inMistakes = store.isMistake(q.id);
   const pct = Math.round(((session.index + (answered ? 1 : 0)) / session.questions.length) * 100);
@@ -242,7 +257,7 @@ export function renderPractice(session, langMode) {
       <div class="progress-fill" style="width:${pct}%"></div>
     </div>
 
-    <article class="question-card mode-${langMode}">
+    <article class="question-card mode-${escapeHtml(langMode)}">
       <div class="q-header">
         <div class="q-badges">
           <span class="pill pill-id">${q.id}</span>
@@ -252,11 +267,11 @@ export function renderPractice(session, langMode) {
         </div>
         <div class="q-tools">
           ${langMode !== 'bi' ? `
-            <button type="button" id="btn-peek-lang" class="icon-btn ${session.peek ? 'active' : ''}" data-action="toggle-peek">
+            <button type="button" id="btn-peek-lang" class="icon-btn ${session.peek ? 'active' : ''}" aria-pressed="${session.peek}" data-action="toggle-peek">
               ${langMode === 'ja' ? (session.peek ? '中国語を隠す' : '中国語を見る (T)') : (session.peek ? '隐藏日文原题' : '看日文原题 (T)')}
             </button>
           ` : ''}
-          <button type="button" id="btn-bookmark" class="icon-btn ${bookmarked ? 'active' : ''}" data-action="toggle-bookmark" data-qid="${q.id}">
+          <button type="button" id="btn-bookmark" class="icon-btn ${bookmarked ? 'active' : ''}" aria-pressed="${bookmarked}" data-action="toggle-bookmark" data-qid="${q.id}">
             ${bookmarked ? '★' : '☆'} ${langMode === 'zh' ? (bookmarked ? '已收藏' : '收藏') : (bookmarked ? '保存済' : '保存')}
           </button>
         </div>
@@ -271,7 +286,7 @@ export function renderPractice(session, langMode) {
       <div class="answer-grid">
         <button type="button"
           id="btn-ans-true"
-          class="ans-btn ans-true ${answered ? (q.answer === true ? 'state-correct' : session.currentAnswer === true ? 'state-wrong' : 'state-dim') : ''}"
+          class="ans-btn ans-true ${answered ? (q.answer === true ? 'state-correct' : userAns === true ? 'state-wrong' : 'state-dim') : ''}"
           data-action="answer-practice"
           data-val="true"
           ${answered ? 'disabled' : ''}>
@@ -284,7 +299,7 @@ export function renderPractice(session, langMode) {
 
         <button type="button"
           id="btn-ans-false"
-          class="ans-btn ans-false ${answered ? (q.answer === false ? 'state-correct' : session.currentAnswer === false ? 'state-wrong' : 'state-dim') : ''}"
+          class="ans-btn ans-false ${answered ? (q.answer === false ? 'state-correct' : userAns === false ? 'state-wrong' : 'state-dim') : ''}"
           data-action="answer-practice"
           data-val="false"
           ${answered ? 'disabled' : ''}>
@@ -305,7 +320,7 @@ export function renderPractice(session, langMode) {
             </span>
             ${inMistakes && isCorrect ? `
               <button type="button" class="btn btn-secondary btn-sm" data-action="remove-mistake" data-qid="${q.id}">
-                ${uiLabel('錯題から外す', '移出错题本', langMode)}
+                ${uiLabel('誤答から外す', '移出错题本', langMode)}
               </button>
             ` : ''}
           </div>
@@ -391,21 +406,28 @@ export function renderMockLanding(langMode) {
       </div>
     ` : `
       <div class="history-list">
-        ${exams.slice(0, 10).map(e => `
-          <div class="history-row">
-            <div>
-              <strong style="color:${e.passed ? 'var(--maru)' : 'var(--batsu)'};">
-                ${e.passed ? uiLabel('合格', '合格', langMode) : uiLabel('不合格', '未合格', langMode)}
-              </strong>
-              <span style="margin-left:10px;font-weight:700;">${e.correct} / ${e.total} (${Math.round((e.correct / e.total) * 100)}%)</span>
-              <span style="margin-left:10px;color:var(--ink-muted);font-size:0.84rem;">${e.total === 50 ? '50問本番' : '15問ミニ'}</span>
+        ${exams.slice(0, 10).map(e => {
+          const total = Math.max(1, Number(e.total) || 1);
+          const correct = Math.max(0, Math.min(total, Number(e.correct) || 0));
+          const modeTag = total === 50
+            ? (langMode === 'zh' ? '50题全真' : '50問本番')
+            : (langMode === 'zh' ? '15题速测' : '15問ミニ');
+          return `
+            <div class="history-row">
+              <div>
+                <strong style="color:${e.passed ? 'var(--maru)' : 'var(--batsu)'};">
+                  ${e.passed ? uiLabel('合格', '合格', langMode) : uiLabel('不合格', '未合格', langMode)}
+                </strong>
+                <span style="margin-left:10px;font-weight:700;">${correct} / ${total} (${Math.round((correct / total) * 100)}%)</span>
+                <span style="margin-left:10px;color:var(--ink-muted);font-size:0.84rem;">${modeTag}</span>
+              </div>
+              <div style="font-size:0.84rem;color:var(--ink-secondary);display:flex;gap:14px;">
+                <span>${langMode === 'zh' ? '用时' : '所要時間'} ${formatDuration(e.durationSec)}</span>
+                <span>${escapeHtml(new Date(e.date).toLocaleString())}</span>
+              </div>
             </div>
-            <div style="font-size:0.84rem;color:var(--ink-secondary);display:flex;gap:14px;">
-              <span>${langMode === 'zh' ? '用时' : '所要時間'} ${formatDuration(e.durationSec)}</span>
-              <span>${new Date(e.date).toLocaleString()}</span>
-            </div>
-          </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     `}
   `;
@@ -422,7 +444,7 @@ export function renderMockActive(exam, langMode) {
   return `
     <div class="study-topbar">
       <div class="study-meta-left">
-        <button type="button" class="btn btn-ghost btn-sm" data-action="abort-mock">✕ ${langMode === 'zh' ? '退出模拟' : '中断'}</button>
+        <button type="button" id="btn-abort-mock" class="btn btn-ghost btn-sm" data-action="abort-mock">✕ ${langMode === 'zh' ? '退出模拟' : '中断'}</button>
         <span class="study-title">${biText(exam.titleJa, exam.titleZh, langMode)}</span>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
@@ -432,7 +454,7 @@ export function renderMockActive(exam, langMode) {
     </div>
 
     <div class="exam-layout">
-      <article class="question-card mode-${langMode}">
+      <article class="question-card mode-${escapeHtml(langMode)}">
         <div class="q-header">
           <div class="q-badges">
             <span class="pill pill-id">Q${exam.index + 1} · ${q.id}</span>
@@ -440,11 +462,11 @@ export function renderMockActive(exam, langMode) {
           </div>
           <div class="q-tools">
             ${langMode !== 'bi' ? `
-              <button type="button" class="icon-btn ${exam.peek ? 'active' : ''}" data-action="toggle-mock-peek">
+              <button type="button" class="icon-btn ${exam.peek ? 'active' : ''}" aria-pressed="${exam.peek}" data-action="toggle-mock-peek">
                 ${langMode === 'ja' ? (exam.peek ? '中国語を隠す' : '中国語 (T)') : (exam.peek ? '隐藏日文' : '日文 (T)')}
               </button>
             ` : ''}
-            <button type="button" class="icon-btn ${isFlagged ? 'active' : ''}" data-action="toggle-mock-flag">
+            <button type="button" class="icon-btn ${isFlagged ? 'active' : ''}" aria-pressed="${isFlagged}" data-action="toggle-mock-flag">
               ⚑ ${langMode === 'zh' ? (isFlagged ? '取消标记' : '标记复查 (F)') : (isFlagged ? 'フラグ解除' : '見直し (F)')}
             </button>
           </div>
@@ -459,29 +481,37 @@ export function renderMockActive(exam, langMode) {
         <div class="answer-grid">
           <button type="button"
             class="ans-btn ans-true ${userAns === true ? 'selected' : ''}"
+            aria-pressed="${userAns === true}"
             data-action="answer-mock"
             data-val="true">
             <span class="ans-symbol">○</span>
             <span class="ans-text">
               <span class="ans-main">${biText('正しい', '正确', langMode)}</span>
-              <span class="ans-key">Key: O / ←</span>
+              <span class="ans-key">Key: O / 1</span>
             </span>
           </button>
 
           <button type="button"
             class="ans-btn ans-false ${userAns === false ? 'selected' : ''}"
+            aria-pressed="${userAns === false}"
             data-action="answer-mock"
             data-val="false">
             <span class="ans-symbol">×</span>
             <span class="ans-text">
               <span class="ans-main">${biText('誤り', '错误', langMode)}</span>
-              <span class="ans-key">Key: X / →</span>
+              <span class="ans-key">Key: X / 2</span>
             </span>
           </button>
         </div>
 
         <div class="study-footer">
           <button type="button" class="btn btn-secondary btn-sm" data-action="mock-prev" ${exam.index === 0 ? 'disabled' : ''}>← ${langMode === 'zh' ? '上一题' : '前へ'}</button>
+          <div class="kbd-hint">
+            <span><kbd>O</kbd>/<kbd>1</kbd> ○</span>
+            <span><kbd>X</kbd>/<kbd>2</kbd> ×</span>
+            <span><kbd>←</kbd><kbd>→</kbd> ${langMode === 'zh' ? '切题' : '移動'}</span>
+            <span><kbd>F</kbd> ${langMode === 'zh' ? '标记' : '見直し'}</span>
+          </div>
           <div style="display:flex;gap:8px;">
             ${exam.index + 1 < exam.questions.length ? `
               <button type="button" class="btn btn-primary" data-action="mock-next">${langMode === 'zh' ? '下一题' : '次へ'} →</button>
@@ -502,7 +532,7 @@ export function renderMockActive(exam, langMode) {
             const isCur = idx === exam.index;
             const isAns = exam.answers[item.id] !== undefined;
             const isFlg = exam.flags.has(item.id);
-            return `<button type="button" class="sheet-dot ${isCur ? 'current' : ''} ${isAns ? 'answered' : ''} ${isFlg ? 'flagged' : ''}" data-action="mock-jump" data-idx="${idx}">${idx + 1}</button>`;
+            return `<button type="button" class="sheet-dot ${isCur ? 'current' : ''} ${isAns ? 'answered' : ''} ${isFlg ? 'flagged' : ''}" ${isCur ? 'aria-current="step"' : ''} data-action="mock-jump" data-idx="${idx}">${idx + 1}</button>`;
           }).join('')}
         </div>
         <button type="button" id="btn-submit-exam" class="btn btn-primary" style="width:100%;" data-action="submit-mock">
@@ -562,10 +592,10 @@ export function renderMockResult(exam, langMode) {
     <div class="toolbar-row">
       <h2 class="section-title">${biText('解答・解説レビュー', '试卷逐题复盘', langMode)}</h2>
       <div class="filter-tabs">
-        <button type="button" class="filter-tab ${reviewFilter === 'wrong' ? 'active' : ''}" data-action="set-review-filter" data-filter="wrong">
+        <button type="button" class="filter-tab ${reviewFilter === 'wrong' ? 'active' : ''}" aria-pressed="${reviewFilter === 'wrong'}" data-action="set-review-filter" data-filter="wrong">
           ${uiLabel(`誤答のみ (${result.total - result.correct})`, `仅看错题 (${result.total - result.correct})`, langMode)}
         </button>
-        <button type="button" class="filter-tab ${reviewFilter === 'all' ? 'active' : ''}" data-action="set-review-filter" data-filter="all">
+        <button type="button" class="filter-tab ${reviewFilter === 'all' ? 'active' : ''}" aria-pressed="${reviewFilter === 'all'}" data-action="set-review-filter" data-filter="all">
           ${uiLabel(`全問表示 (${result.total})`, `全部题目 (${result.total})`, langMode)}
         </button>
       </div>
@@ -579,16 +609,22 @@ export function renderMockResult(exam, langMode) {
       <div class="review-list">
         ${shown.map(({ q, idx, userAns, correct }) => {
           const sign = q.signId ? SIGN_MAP[q.signId] : null;
+          const statusLabel = correct
+            ? (langMode === 'zh' ? '○ 正确' : '○ 正解')
+            : (langMode === 'zh' ? '× 错误' : '× 不正解');
+          const unansLabel = langMode === 'zh' ? '未作答' : '未回答';
+          const ansLabel = langMode === 'zh' ? '你的作答' : 'あなたの解答';
+          const keyLabel = langMode === 'zh' ? '正确答案' : '正解';
           return `
-            <div class="review-item ${correct ? 'correct' : 'wrong'} mode-${langMode}">
+            <div class="review-item ${correct ? 'correct' : 'wrong'} mode-${escapeHtml(langMode)}">
               <div class="q-header" style="margin-bottom:10px;">
                 <div class="q-badges">
                   <span class="pill pill-id">Q${idx + 1} · ${q.id}</span>
                   <span class="pill" style="background:${correct ? 'var(--maru-soft)' : 'var(--batsu-soft)'};color:${correct ? 'var(--maru)' : 'var(--batsu)'};">
-                    ${correct ? '○ 正解' : '× 不正解'}（${langMode === 'zh' ? '你的作答' : 'あなたの解答'}: ${userAns === undefined ? '未回答' : userAns ? '○' : '×'} / ${langMode === 'zh' ? '正解' : '正解'}: ${q.answer ? '○' : '×'}）
+                    ${statusLabel}（${ansLabel}: ${userAns === undefined ? unansLabel : userAns ? '○' : '×'} / ${keyLabel}: ${q.answer ? '○' : '×'}）
                   </span>
                 </div>
-                <button type="button" class="icon-btn ${store.isBookmarked(q.id) ? 'active' : ''}" data-action="toggle-bookmark" data-qid="${q.id}">
+                <button type="button" class="icon-btn ${store.isBookmarked(q.id) ? 'active' : ''}" aria-pressed="${store.isBookmarked(q.id)}" data-action="toggle-bookmark" data-qid="${q.id}">
                   ${store.isBookmarked(q.id) ? '★' : '☆'}
                 </button>
               </div>
@@ -607,14 +643,8 @@ export function renderMockResult(exam, langMode) {
   `;
 }
 
-export function renderSignsView(uiState, langMode) {
-  if (uiState.signQuiz) {
-    return renderSignQuiz(uiState.signQuiz, langMode);
-  }
-
-  const group = uiState.signGroup || 'all';
-  const query = (uiState.signSearch || '').trim().toLowerCase();
-
+export function renderSignsGridHtml(group, queryRaw, langMode) {
+  const query = (queryRaw || '').trim().toLowerCase();
   const filtered = SIGNS.filter(s => {
     if (group !== 'all' && s.group !== group) return false;
     if (!query) return true;
@@ -625,6 +655,38 @@ export function renderSignsView(uiState, langMode) {
       s.descZh.toLowerCase().includes(query)
     );
   });
+
+  if (filtered.length === 0) {
+    return `
+      <div class="empty-state" style="grid-column:1 / -1;">
+        <p>${uiLabel('該当する標識が見つかりませんでした。検索語を変えてお試しください。', '未找到匹配的道路标志，请尝试其他关键词。', langMode)}</p>
+      </div>
+    `;
+  }
+
+  return filtered.map(s => `
+    <article class="sign-card">
+      <div class="sign-card-top">
+        <div class="sign-svg-wrap">${s.svg}</div>
+        <div>
+          ${langMode !== 'zh' ? `<div class="sign-name-ja" lang="ja">${escapeHtml(s.ja)}</div>` : ''}
+          ${langMode !== 'ja' ? `<div class="sign-name-zh" lang="zh-CN" ${langMode === 'zh' ? 'style="font-size:0.95rem;color:var(--ink-primary);"' : ''}>${escapeHtml(s.zh)}</div>` : ''}
+        </div>
+      </div>
+      <div class="sign-desc">
+        ${renderBilingualBlock(s.descJa, s.descZh, langMode, { peek: false })}
+      </div>
+      ${langMode !== 'ja' && s.tipZh ? `<div class="sign-tip" lang="zh-CN">💡 ${escapeHtml(s.tipZh)}</div>` : ''}
+    </article>
+  `).join('');
+}
+
+export function renderSignsView(uiState, langMode) {
+  if (uiState.signQuiz) {
+    return renderSignQuiz(uiState.signQuiz, langMode);
+  }
+
+  const group = uiState.signGroup || 'all';
 
   return `
     <div class="section-header">
@@ -641,31 +703,17 @@ export function renderSignsView(uiState, langMode) {
 
     <div class="toolbar-row">
       <div class="filter-tabs">
-        <button type="button" class="filter-tab ${group === 'all' ? 'active' : ''}" data-action="set-sign-group" data-group="all">${uiLabel('すべて', '全部', langMode)} (${SIGNS.length})</button>
+        <button type="button" class="filter-tab ${group === 'all' ? 'active' : ''}" aria-pressed="${group === 'all'}" data-action="set-sign-group" data-group="all">${uiLabel('すべて', '全部', langMode)} (${SIGNS.length})</button>
         ${SIGN_GROUPS.map(g => {
           const count = SIGNS.filter(s => s.group === g.id).length;
-          return `<button type="button" class="filter-tab ${group === g.id ? 'active' : ''}" data-action="set-sign-group" data-group="${g.id}">${langMode === 'zh' ? g.zh.split('（')[0] : g.ja} (${count})</button>`;
+          return `<button type="button" class="filter-tab ${group === g.id ? 'active' : ''}" aria-pressed="${group === g.id}" data-action="set-sign-group" data-group="${g.id}">${langMode === 'zh' ? g.zh.split('（')[0] : g.ja} (${count})</button>`;
         }).join('')}
       </div>
       <input type="search" id="sign-search-input" class="search-input" value="${escapeHtml(uiState.signSearch || '')}" placeholder="${langMode === 'zh' ? '搜索标志名称或规则...' : '標識名・キーワードで検索...'}" data-action="search-signs" />
     </div>
 
-    <div class="signs-grid">
-      ${filtered.map(s => `
-        <article class="sign-card">
-          <div class="sign-card-top">
-            <div class="sign-svg-wrap">${s.svg}</div>
-            <div>
-              <div class="sign-name-ja" lang="ja">${escapeHtml(s.ja)}</div>
-              <div class="sign-name-zh" lang="zh-CN">${escapeHtml(s.zh)}</div>
-            </div>
-          </div>
-          <div class="sign-desc">
-            ${renderBilingualBlock(s.descJa, s.descZh, langMode, { peek: false })}
-          </div>
-          ${s.tipZh ? `<div class="sign-tip" lang="zh-CN">💡 ${escapeHtml(s.tipZh)}</div>` : ''}
-        </article>
-      `).join('')}
+    <div id="signs-grid-container" class="signs-grid">
+      ${renderSignsGridHtml(group, uiState.signSearch, langMode)}
     </div>
   `;
 }
@@ -698,8 +746,8 @@ function renderSignQuiz(quiz, langMode) {
     </div>
 
     <div class="question-card">
-      <div class="q-sign-stage" style="padding:24px;">
-        <div style="width:136px;height:136px;">${cur.target.svg}</div>
+      <div class="q-sign-stage lg">
+        ${cur.target.svg}
       </div>
       <p style="text-align:center;font-weight:700;margin:0 0 18px;font-size:1.05rem;">
         ${biText('この標識・標示の正しい意味はどれですか？', '这个日本道路标志/标线的正确含义是哪一项？', langMode)}
@@ -714,8 +762,8 @@ function renderSignQuiz(quiz, langMode) {
           }
           return `
             <button type="button" class="choice-btn ${cls}" data-action="pick-sign-choice" data-id="${c.id}" ${picked ? 'disabled' : ''}>
-              <div class="sign-name-ja" lang="ja">${escapeHtml(c.ja)}</div>
-              <div class="sign-name-zh" lang="zh-CN">${escapeHtml(c.zh)}</div>
+              ${langMode !== 'zh' ? `<div class="sign-name-ja" lang="ja">${escapeHtml(c.ja)}</div>` : ''}
+              ${langMode !== 'ja' ? `<div class="sign-name-zh" lang="zh-CN" ${langMode === 'zh' ? 'style="font-size:0.95rem;color:var(--ink-primary);"' : ''}>${escapeHtml(c.zh)}</div>` : ''}
             </button>
           `;
         }).join('')}
@@ -724,9 +772,9 @@ function renderSignQuiz(quiz, langMode) {
       ${picked ? `
         <div class="explanation-box ${picked === cur.target.id ? 'is-correct' : 'is-wrong'}">
           <div class="exp-body">
-            ${renderBilingualBlock(cur.target.descJa, cur.target.descZh, langMode, { peek: true })}
+            ${renderBilingualBlock(cur.target.descJa, cur.target.descZh, langMode, { peek: false })}
           </div>
-          ${cur.target.tipZh ? `<div style="margin-top:8px;font-size:0.86rem;color:var(--warn);font-weight:600;">💡 ${escapeHtml(cur.target.tipZh)}</div>` : ''}
+          ${langMode !== 'ja' && cur.target.tipZh ? `<div style="margin-top:8px;font-size:0.86rem;color:var(--warn);font-weight:600;" lang="zh-CN">💡 ${escapeHtml(cur.target.tipZh)}</div>` : ''}
         </div>
         <div class="study-footer" style="justify-content:flex-end;">
           <button type="button" class="btn btn-primary" data-action="next-sign-quiz">${quiz.index + 1 < quiz.items.length ? biText('次へ', '下一题', langMode) + ' →' : biText('結果を見る', '查看得分', langMode)}</button>
@@ -736,9 +784,39 @@ function renderSignQuiz(quiz, langMode) {
   `;
 }
 
+export function renderGlossaryRowsHtml(queryRaw, langMode) {
+  const q = (queryRaw || '').trim().toLowerCase();
+  const rows = GLOSSARY_TERMS.filter(t => {
+    if (!q) return true;
+    return (
+      t.ja.toLowerCase().includes(q) ||
+      t.kana.toLowerCase().includes(q) ||
+      t.zh.toLowerCase().includes(q) ||
+      t.note.toLowerCase().includes(q)
+    );
+  });
+
+  if (rows.length === 0) {
+    return `
+      <tr>
+        <td colspan="3" style="text-align:center;padding:28px;color:var(--ink-secondary);">
+          ${uiLabel('該当する用語が見つかりませんでした。', '未找到匹配的交通用语，请更换关键词。', langMode)}
+        </td>
+      </tr>
+    `;
+  }
+
+  return rows.map(t => `
+    <tr>
+      <td><strong lang="ja">${escapeHtml(t.ja)}</strong><span class="glossary-kana" lang="ja">${escapeHtml(t.kana)}</span></td>
+      <td lang="zh-CN" style="font-weight:600;color:var(--accent);">${escapeHtml(t.zh)}</td>
+      <td lang="zh-CN" style="color:var(--ink-secondary);">${escapeHtml(t.note)}</td>
+    </tr>
+  `).join('');
+}
+
 export function renderCheatsheet(uiState, langMode) {
   const sub = uiState.cheatTab || 'numbers';
-  const glossSearch = (uiState.glossSearch || '').trim().toLowerCase();
 
   return `
     <div class="section-header">
@@ -750,10 +828,10 @@ export function renderCheatsheet(uiState, langMode) {
 
     <div class="toolbar-row">
       <div class="filter-tabs">
-        <button type="button" id="cheat-tab-numbers" class="filter-tab ${sub === 'numbers' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="numbers">${uiLabel('必背数字まとめ', '必背数字表', langMode)}</button>
-        <button type="button" id="cheat-tab-diffs" class="filter-tab ${sub === 'diffs' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="diffs">${uiLabel('日中ルール相違', '中日交规差异', langMode)}</button>
-        <button type="button" id="cheat-tab-glossary" class="filter-tab ${sub === 'glossary' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="glossary">${uiLabel('交通用語辞典', '交规日语词典', langMode)}</button>
-        <button type="button" id="cheat-tab-guide" class="filter-tab ${sub === 'guide' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="guide">${uiLabel('2025/26外免切替ガイド', '换照与实技指南', langMode)}</button>
+        <button type="button" id="cheat-tab-numbers" class="filter-tab ${sub === 'numbers' ? 'active' : ''}" aria-pressed="${sub === 'numbers'}" data-action="set-cheat-tab" data-sub="numbers">${uiLabel('重要数値まとめ', '必背数字表', langMode)}</button>
+        <button type="button" id="cheat-tab-diffs" class="filter-tab ${sub === 'diffs' ? 'active' : ''}" aria-pressed="${sub === 'diffs'}" data-action="set-cheat-tab" data-sub="diffs">${uiLabel('日中ルール相違', '中日交规差异', langMode)}</button>
+        <button type="button" id="cheat-tab-glossary" class="filter-tab ${sub === 'glossary' ? 'active' : ''}" aria-pressed="${sub === 'glossary'}" data-action="set-cheat-tab" data-sub="glossary">${uiLabel('交通用語辞典', '交规日语词典', langMode)}</button>
+        <button type="button" id="cheat-tab-guide" class="filter-tab ${sub === 'guide' ? 'active' : ''}" aria-pressed="${sub === 'guide'}" data-action="set-cheat-tab" data-sub="guide">${uiLabel('2025/26外免切替ガイド', '换照与实技指南', langMode)}</button>
       </div>
     </div>
 
@@ -805,17 +883,8 @@ export function renderCheatsheet(uiState, langMode) {
               <th>試験ポイント / 考点提示</th>
             </tr>
           </thead>
-          <tbody>
-            ${GLOSSARY_TERMS.filter(t => {
-              if (!glossSearch) return true;
-              return t.ja.includes(glossSearch) || t.kana.includes(glossSearch) || t.zh.includes(glossSearch) || t.note.includes(glossSearch);
-            }).map(t => `
-              <tr>
-                <td><strong lang="ja">${escapeHtml(t.ja)}</strong><span class="glossary-kana" lang="ja">${escapeHtml(t.kana)}</span></td>
-                <td lang="zh-CN" style="font-weight:600;color:var(--accent);">${escapeHtml(t.zh)}</td>
-                <td lang="zh-CN" style="color:var(--ink-secondary);">${escapeHtml(t.note)}</td>
-              </tr>
-            `).join('')}
+          <tbody id="glossary-tbody">
+            ${renderGlossaryRowsHtml(uiState.glossSearch, langMode)}
           </tbody>
         </table>
       </div>
@@ -858,7 +927,7 @@ export function renderNotebook(uiState, langMode) {
   return `
     <div class="section-header">
       <div>
-        <h1 class="section-title">${biText('錯題ノート・お気に入り・学習記録', '错题本・收藏夹・数据管理', langMode)}</h1>
+        <h1 class="section-title">${biText('誤答ノート・お気に入り・学習記録', '错题本・收藏夹・数据管理', langMode)}</h1>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary btn-sm" data-action="export-data">${uiLabel('バックアップ出力', '导出学习进度', langMode)}</button>
@@ -869,17 +938,17 @@ export function renderNotebook(uiState, langMode) {
 
     <div class="toolbar-row">
       <div class="filter-tabs">
-        <button type="button" class="filter-tab ${sub === 'mistakes' ? 'active' : ''}" data-action="set-note-tab" data-sub="mistakes">
-          ${uiLabel('錯題ノート', '错题本', langMode)} (${mistakeQs.length})
+        <button type="button" class="filter-tab ${sub === 'mistakes' ? 'active' : ''}" aria-pressed="${sub === 'mistakes'}" data-action="set-note-tab" data-sub="mistakes">
+          ${uiLabel('誤答ノート', '错题本', langMode)} (${mistakeQs.length})
         </button>
-        <button type="button" class="filter-tab ${sub === 'bookmarks' ? 'active' : ''}" data-action="set-note-tab" data-sub="bookmarks">
+        <button type="button" class="filter-tab ${sub === 'bookmarks' ? 'active' : ''}" aria-pressed="${sub === 'bookmarks'}" data-action="set-note-tab" data-sub="bookmarks">
           ${uiLabel('お気に入り', '收藏夹', langMode)} (${bookmarkQs.length})
         </button>
       </div>
       ${sub === 'mistakes' && mistakeQs.length > 0 ? `
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-primary btn-sm" data-action="start-practice" data-type="mistakes">
-            ${biText('錯題をまとめて練習', '一键重练全部错题', langMode)}
+            ${biText('誤答をまとめて練習', '一键重练全部错题', langMode)}
           </button>
           <button type="button" class="btn btn-danger-outline btn-sm" data-action="clear-mistakes">
             ${uiLabel('すべてクリア', '清空错题本', langMode)}
@@ -902,12 +971,14 @@ function renderQuestionList(list, mode, langMode) {
     return `
       <div class="empty-state">
         <p>${mode === 'mistakes'
-          ? uiLabel('現在、錯題ノートは空です。間違えた問題はここに自動保存されます。', '目前错题本为空。刷题或模拟考答错的题目会自动收录在这里。', langMode)
+          ? uiLabel('現在、誤答ノートは空です。間違えた問題はここに自動保存されます。', '目前错题本为空。刷题或模拟考答错的题目会自动收录在这里。', langMode)
           : uiLabel('お気に入り登録された問題はまだありません。練習画面の「☆」ボタンで保存できます。', '还没有收藏题目。做题时点击右上角「☆」或按 B 键即可加入收藏。', langMode)}
         </p>
       </div>
     `;
   }
+
+  const keyLabel = langMode === 'zh' ? '正确答案' : '正解';
 
   return `
     <div class="review-list">
@@ -915,12 +986,12 @@ function renderQuestionList(list, mode, langMode) {
         const cat = CATEGORY_MAP[q.category];
         const sign = q.signId ? SIGN_MAP[q.signId] : null;
         return `
-          <div class="review-item ${mode === 'mistakes' ? 'wrong' : ''} mode-${langMode}">
+          <div class="review-item ${mode === 'mistakes' ? 'wrong' : ''} mode-${escapeHtml(langMode)}">
             <div class="q-header" style="margin-bottom:10px;">
               <div class="q-badges">
                 <span class="pill pill-id">${q.id}</span>
                 <span class="pill pill-cat">${langMode === 'zh' ? escapeHtml(cat.zh) : escapeHtml(cat.ja)}</span>
-                <span class="pill" style="background:var(--bg-subtle);color:var(--ink-primary);">${langMode === 'zh' ? '正解' : '正解'}: ${q.answer ? '○' : '×'}</span>
+                <span class="pill" style="background:var(--bg-subtle);color:var(--ink-primary);">${keyLabel}: ${q.answer ? '○' : '×'}</span>
               </div>
               <div class="q-tools">
                 ${mode === 'mistakes'

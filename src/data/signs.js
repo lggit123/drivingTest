@@ -1,5 +1,5 @@
 /**
- * 日本道路標識・道路標示（40種）SVG図鑑データ
+ * 日本道路標識・道路標示（46種）SVG図鑑データ
  * MLIT（国土交通省）公式デザインに準拠したベクター図版
  */
 
@@ -154,9 +154,9 @@ export const SIGNS = [
     tipZh: '外免切替超级陷阱题！单看这个标志并非“完全禁止超车”，仅禁止“越线借道超车”。',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="41" fill="${C.white}" stroke="${C.red}" stroke-width="8"/>
-      <rect x="52" y="42" width="16" height="24" rx="3" fill="${C.blue}"/>
-      <path d="M58 72 L58 68 C58 55 34 55 34 40 L34 30" fill="none" stroke="${C.blue}" stroke-width="5" stroke-linecap="round"/>
-      <polygon points="34,20 26,33 42,33" fill="${C.blue}"/>
+      <rect x="31" y="42" width="16" height="24" rx="3" fill="${C.blue}"/>
+      <path d="M40 72 L40 68 C40 55 66 55 66 40 L66 30" fill="none" stroke="${C.blue}" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="66,20 58,33 74,33" fill="${C.blue}"/>
       <line x1="23" y1="23" x2="77" y2="77" stroke="${C.red}" stroke-width="7"/>
     </svg>`
   },
@@ -185,8 +185,10 @@ export const SIGNS = [
     tipZh: '重要考点：只禁止右横穿，允许左转进路边设施，且不禁止在前方路口右转！',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="41" fill="${C.white}" stroke="${C.red}" stroke-width="8"/>
-      <path d="M36 72 L36 46 C36 38 42 36 52 36 L64 36" fill="none" stroke="${C.blue}" stroke-width="7" stroke-linecap="round"/>
-      <polygon points="74,36 59,26 59,46" fill="${C.blue}"/>
+      <path d="M22 54 L28 40 C30 37 33 36 40 36 L58 36 C63 36 66 39 69 44 L76 47 C79 48 80 50 80 54 L80 60 L22 60 Z" fill="${C.blue}"/>
+      <path d="M33 48 L37 40 L48 40 L48 48 Z M52 48 L52 40 L61 40 L65 48 Z" fill="${C.white}"/>
+      <circle cx="34" cy="61" r="6" fill="${C.blue}" stroke="${C.white}" stroke-width="2"/>
+      <circle cx="66" cy="61" r="6" fill="${C.blue}" stroke="${C.white}" stroke-width="2"/>
       <line x1="23" y1="23" x2="77" y2="77" stroke="${C.red}" stroke-width="7"/>
     </svg>`
   },
@@ -289,7 +291,7 @@ export const SIGNS = [
     group: 'regulatory',
     ja: '自動車専用',
     zh: '汽车专用道（高速/高架）',
-    descJa: '高速自動車国道や自動車専用道路を示し、原付（50cc以下）・小型特殊・自転車・歩行者は通行できません。',
+    descJa: '高速自動車国道や自動車専用道路を示し、125cc以下の普通自動二輪車・原付（50cc以下）・小型特殊・自転車・歩行者は通行できません。',
     descZh: '仅限排气量超过125cc的普通/大型汽车及摩托车通行；原付(50cc以下)、小型特殊车、自行车、行人禁入。',
     tipZh: '蓝底方牌画白色小汽车正面＝自動車専用。',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -533,7 +535,7 @@ export const SIGNS = [
     zh: '双向交通（注意对向来车）',
     descJa: '一方通行の区間が終わり、前方が対面通行になることを示します。左側通行を徹底します。',
     descZh: '提示单行道结束，前方变为双向对向行驶路段，须严格靠左行驶。',
-    tipZh: '左侧箭头向下、右侧箭头向上（或反之）＝双向通行。',
+    tipZh: '日本靠左行驶：左侧箭头向上（前进方向）、右侧箭头向下（对向来车）＝双向通行。',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <polygon points="50,6 94,50 50,94 6,50" fill="${C.yellow}" stroke="${C.ink}" stroke-width="4.5" stroke-linejoin="round"/>
       <path d="M40 70 L40 34" stroke="${C.ink}" stroke-width="5.5" stroke-linecap="round"/>
@@ -657,7 +659,7 @@ export const SIGNS = [
     zh: '行人专用路侧带（白色双实线）',
     descJa: '白の実線2本の路側帯は歩行者専用です。自転車を含む軽車両も通行できず、車の駐停車のための進入も一切禁止です。',
     descZh: '两条白色实线构成的路侧带为行人专用，轻车辆（含自行车）不可通行，机动车驻停车也绝不能压入其中。',
-    tipZh: '路侧带三种线型必考：①单白实线＝宽＞0.75m可进入驻停（须留0.75m给行人）；②白实+白虚＝禁駐車可停車；③双白实线＝禁止进入驻停车！',
+    tipZh: '路侧带三种线型必考：①单白实线＝宽＞0.75m可进入驻停（须留0.75m给行人）；②白实+白虚＝駐停車禁止路側帯（禁止进入驻停车，自行车可通行）；③双白实线＝歩行者用路側帯（连自行车也禁行，禁止进入驻停车）！',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <rect x="10" y="10" width="80" height="80" rx="8" fill="${C.asphalt}"/>
       <line x1="60" y1="14" x2="60" y2="86" stroke="${C.white}" stroke-width="4.5"/>
@@ -670,13 +672,13 @@ export const SIGNS = [
     group: 'marking',
     ja: '駐停車禁止路側帯（白実線＋白破線）',
     zh: '禁停路侧带（白实线＋白虚线）',
-    descJa: '白の実線と破線の組み合わせは「駐停車禁止路側帯」。車は路側帯内に入って駐車・停車することはできません（車道左端に沿う形）。',
-    descZh: '一条白实线＋一条白虚线构成「駐停車禁止路側帯」，车辆不得进入路侧带内停车或临时停车（自行车可通行）。',
+    descJa: '車道側に白の実線、外側に破線が引かれた「駐停車禁止路側帯」。車は路側帯内に入って駐車・停車することはできません（車道左端に沿う形）。',
+    descZh: '车行道侧为白实线、外侧为白虚线构成「駐停車禁止路側帯」，车辆不得进入路侧带内停车或临时停车（自行车可通行）。',
     tipZh: '记住口诀：「双实线」连自行车都不能走；「实+虚」自行车可走，但汽车不能进去驻停车！',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <rect x="10" y="10" width="80" height="80" rx="8" fill="${C.asphalt}"/>
-      <line x1="60" y1="14" x2="60" y2="86" stroke="${C.white}" stroke-width="4.5" stroke-dasharray="10,7"/>
-      <line x1="71" y1="14" x2="71" y2="86" stroke="${C.white}" stroke-width="4.5"/>
+      <line x1="60" y1="14" x2="60" y2="86" stroke="${C.white}" stroke-width="4.5"/>
+      <line x1="71" y1="14" x2="71" y2="86" stroke="${C.white}" stroke-width="4.5" stroke-dasharray="10,7"/>
       <text x="35" y="54" text-anchor="middle" fill="#D1D5DB" font-size="11" font-weight="700" font-family="sans-serif">車道</text>
     </svg>`
   },

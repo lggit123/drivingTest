@@ -90,7 +90,7 @@ export function buildPracticeDeck(options = {}) {
     titleZh = '高频陷阱・难题攻坚';
   } else if (type === 'mistakes') {
     list = state.mistakes.map(id => QUESTION_MAP[id]).filter(Boolean);
-    titleJa = '錯題ノート復習';
+    titleJa = '誤答ノート復習';
     titleZh = '错题本攻坚';
   } else if (type === 'bookmarks') {
     list = state.bookmarks.map(id => QUESTION_MAP[id]).filter(Boolean);
@@ -98,8 +98,8 @@ export function buildPracticeDeck(options = {}) {
     titleZh = '收藏夹复习';
   } else {
     list = [...ALL_QUESTIONS];
-    titleJa = '全250問 総合練習';
-    titleZh = '全250题 综合练习';
+    titleJa = `全${ALL_QUESTIONS.length}問 総合練習`;
+    titleZh = `全${ALL_QUESTIONS.length}题 综合练习`;
   }
 
   if (onlyUnseen && type !== 'mistakes' && type !== 'bookmarks') {

@@ -46,6 +46,7 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>外免切替 知識確認 練習ツール｜日本驾照换证 50题新制 日中双语题库</title>
+  <meta name="description" content="适配2025年10月日本外免切替（外国免許切替）50题30分钟新制知识确认的日中双语练习工具。内置250道道路交通法精选题库、46种日本道路标志SVG图鉴、全真模拟考试、中日交规差异速查与错题本。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -58,7 +59,7 @@ ${css}
   <main id="app-root" class="main-container"></main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
-  <input type="file" id="import-file-input" accept="application/json" hidden />
+  <input type="file" id="import-file-input" accept=".json,application/json" hidden />
   <script>
 (() => {
 ${bundledJs.replace(/<\/script>/gi, '<\\/script>')}

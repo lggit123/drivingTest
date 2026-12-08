@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>外免切替 知識確認 練習ツール｜日本驾照换证 50题新制 日中双语题库</title>
+  <meta name="description" content="适配2025年10月日本外免切替（外国免許切替）50题30分钟新制知识确认的日中双语练习工具。内置250道道路交通法精选题库、46种日本道路标志SVG图鉴、全真模拟考试、中日交规差异速查与错题本。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -783,6 +784,15 @@ input:focus-visible {
   display: block;
 }
 
+.q-sign-stage.lg {
+  padding: 24px;
+}
+
+.q-sign-stage.lg svg {
+  width: 136px;
+  height: 136px;
+}
+
 .q-prompt {
   margin-bottom: 24px;
 }
@@ -1062,7 +1072,7 @@ kbd {
 
 .sheet-dot.current {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
   color: var(--accent);
   font-weight: 800;
 }
@@ -1071,6 +1081,10 @@ kbd {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+
+.sheet-dot.answered.current {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink-primary);
 }
 
 .sheet-dot.flagged::after {
@@ -1474,6 +1488,8 @@ kbd {
   font-size: 0.86rem;
   font-weight: 600;
   box-shadow: var(--shadow-md);
+  max-width: calc(100vw - 32px);
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1606,8 +1622,16 @@ kbd {
   .question-card {
     padding: 20px 18px;
   }
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
   .sheet-grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+  .sheet-dot {
+    font-size: 0.7rem;
   }
   .num-row {
     grid-template-columns: 1fr;
@@ -1632,7 +1656,7 @@ kbd {
   <main id="app-root" class="main-container"></main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
-  <input type="file" id="import-file-input" accept="application/json" hidden />
+  <input type="file" id="import-file-input" accept=".json,application/json" hidden />
   <script>
 (() => {
 // --- src/data/categories.js ---
@@ -1755,7 +1779,7 @@ const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
 // --- src/data/signs.js ---
 /**
- * 日本道路標識・道路標示（40種）SVG図鑑データ
+ * 日本道路標識・道路標示（46種）SVG図鑑データ
  * MLIT（国土交通省）公式デザインに準拠したベクター図版
  */
 const SIGN_GROUPS = [
@@ -1908,9 +1932,9 @@ const SIGNS = [
     tipZh: '外免切替超级陷阱题！单看这个标志并非“完全禁止超车”，仅禁止“越线借道超车”。',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="41" fill="${C.white}" stroke="${C.red}" stroke-width="8"/>
-      <rect x="52" y="42" width="16" height="24" rx="3" fill="${C.blue}"/>
-      <path d="M58 72 L58 68 C58 55 34 55 34 40 L34 30" fill="none" stroke="${C.blue}" stroke-width="5" stroke-linecap="round"/>
-      <polygon points="34,20 26,33 42,33" fill="${C.blue}"/>
+      <rect x="31" y="42" width="16" height="24" rx="3" fill="${C.blue}"/>
+      <path d="M40 72 L40 68 C40 55 66 55 66 40 L66 30" fill="none" stroke="${C.blue}" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="66,20 58,33 74,33" fill="${C.blue}"/>
       <line x1="23" y1="23" x2="77" y2="77" stroke="${C.red}" stroke-width="7"/>
     </svg>`
   },
@@ -1939,8 +1963,10 @@ const SIGNS = [
     tipZh: '重要考点：只禁止右横穿，允许左转进路边设施，且不禁止在前方路口右转！',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="41" fill="${C.white}" stroke="${C.red}" stroke-width="8"/>
-      <path d="M36 72 L36 46 C36 38 42 36 52 36 L64 36" fill="none" stroke="${C.blue}" stroke-width="7" stroke-linecap="round"/>
-      <polygon points="74,36 59,26 59,46" fill="${C.blue}"/>
+      <path d="M22 54 L28 40 C30 37 33 36 40 36 L58 36 C63 36 66 39 69 44 L76 47 C79 48 80 50 80 54 L80 60 L22 60 Z" fill="${C.blue}"/>
+      <path d="M33 48 L37 40 L48 40 L48 48 Z M52 48 L52 40 L61 40 L65 48 Z" fill="${C.white}"/>
+      <circle cx="34" cy="61" r="6" fill="${C.blue}" stroke="${C.white}" stroke-width="2"/>
+      <circle cx="66" cy="61" r="6" fill="${C.blue}" stroke="${C.white}" stroke-width="2"/>
       <line x1="23" y1="23" x2="77" y2="77" stroke="${C.red}" stroke-width="7"/>
     </svg>`
   },
@@ -2043,7 +2069,7 @@ const SIGNS = [
     group: 'regulatory',
     ja: '自動車専用',
     zh: '汽车专用道（高速/高架）',
-    descJa: '高速自動車国道や自動車専用道路を示し、原付（50cc以下）・小型特殊・自転車・歩行者は通行できません。',
+    descJa: '高速自動車国道や自動車専用道路を示し、125cc以下の普通自動二輪車・原付（50cc以下）・小型特殊・自転車・歩行者は通行できません。',
     descZh: '仅限排气量超过125cc的普通/大型汽车及摩托车通行；原付(50cc以下)、小型特殊车、自行车、行人禁入。',
     tipZh: '蓝底方牌画白色小汽车正面＝自動車専用。',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -2287,7 +2313,7 @@ const SIGNS = [
     zh: '双向交通（注意对向来车）',
     descJa: '一方通行の区間が終わり、前方が対面通行になることを示します。左側通行を徹底します。',
     descZh: '提示单行道结束，前方变为双向对向行驶路段，须严格靠左行驶。',
-    tipZh: '左侧箭头向下、右侧箭头向上（或反之）＝双向通行。',
+    tipZh: '日本靠左行驶：左侧箭头向上（前进方向）、右侧箭头向下（对向来车）＝双向通行。',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <polygon points="50,6 94,50 50,94 6,50" fill="${C.yellow}" stroke="${C.ink}" stroke-width="4.5" stroke-linejoin="round"/>
       <path d="M40 70 L40 34" stroke="${C.ink}" stroke-width="5.5" stroke-linecap="round"/>
@@ -2411,7 +2437,7 @@ const SIGNS = [
     zh: '行人专用路侧带（白色双实线）',
     descJa: '白の実線2本の路側帯は歩行者専用です。自転車を含む軽車両も通行できず、車の駐停車のための進入も一切禁止です。',
     descZh: '两条白色实线构成的路侧带为行人专用，轻车辆（含自行车）不可通行，机动车驻停车也绝不能压入其中。',
-    tipZh: '路侧带三种线型必考：①单白实线＝宽＞0.75m可进入驻停（须留0.75m给行人）；②白实+白虚＝禁駐車可停車；③双白实线＝禁止进入驻停车！',
+    tipZh: '路侧带三种线型必考：①单白实线＝宽＞0.75m可进入驻停（须留0.75m给行人）；②白实+白虚＝駐停車禁止路側帯（禁止进入驻停车，自行车可通行）；③双白实线＝歩行者用路側帯（连自行车也禁行，禁止进入驻停车）！',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <rect x="10" y="10" width="80" height="80" rx="8" fill="${C.asphalt}"/>
       <line x1="60" y1="14" x2="60" y2="86" stroke="${C.white}" stroke-width="4.5"/>
@@ -2424,13 +2450,13 @@ const SIGNS = [
     group: 'marking',
     ja: '駐停車禁止路側帯（白実線＋白破線）',
     zh: '禁停路侧带（白实线＋白虚线）',
-    descJa: '白の実線と破線の組み合わせは「駐停車禁止路側帯」。車は路側帯内に入って駐車・停車することはできません（車道左端に沿う形）。',
-    descZh: '一条白实线＋一条白虚线构成「駐停車禁止路側帯」，车辆不得进入路侧带内停车或临时停车（自行车可通行）。',
+    descJa: '車道側に白の実線、外側に破線が引かれた「駐停車禁止路側帯」。車は路側帯内に入って駐車・停車することはできません（車道左端に沿う形）。',
+    descZh: '车行道侧为白实线、外侧为白虚线构成「駐停車禁止路側帯」，车辆不得进入路侧带内停车或临时停车（自行车可通行）。',
     tipZh: '记住口诀：「双实线」连自行车都不能走；「实+虚」自行车可走，但汽车不能进去驻停车！',
     svg: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <rect x="10" y="10" width="80" height="80" rx="8" fill="${C.asphalt}"/>
-      <line x1="60" y1="14" x2="60" y2="86" stroke="${C.white}" stroke-width="4.5" stroke-dasharray="10,7"/>
-      <line x1="71" y1="14" x2="71" y2="86" stroke="${C.white}" stroke-width="4.5"/>
+      <line x1="60" y1="14" x2="60" y2="86" stroke="${C.white}" stroke-width="4.5"/>
+      <line x1="71" y1="14" x2="71" y2="86" stroke="${C.white}" stroke-width="4.5" stroke-dasharray="10,7"/>
       <text x="35" y="54" text-anchor="middle" fill="#D1D5DB" font-size="11" font-weight="700" font-family="sans-serif">車道</text>
     </svg>`
   },
@@ -2535,7 +2561,7 @@ const KEY_NUMBERS = [
     groupZh: '超车禁止、安全间距及其他关键数字',
     items: [
       { value: '30m 手前', ja: '交差点・踏切・横断歩道・自転車横断帯の手前30m以内は追越し禁止', zh: '路口（优先道路除外）、铁路道口、斑马线、自行车横道前30m内禁止超车' },
-      { value: '1.5m 以上', ja: '安全地帯のない路面電車停留場で乗降客がいない時の側方間隔（未満なら徐行）', zh: '经过无安全岛的电车站（无人上下车时）横向间距须≥1.5m，不足则须徐行' },
+      { value: '1.5m 以上', ja: '安全地帯のない路面電車停留場で乗降客がいない時に徐行通過できる側方間隔（1.5m未満なら後方停止）', zh: '无安全岛电车站无人上下车时，须留出≥1.5m横向间距方可徐行通过（不足1.5m须在后方停车）' },
       { value: '6歳未満', ja: 'チャイルドシートの使用義務年齢', zh: '未满6周岁婴幼儿乘车必须使用儿童安全座椅' },
       { value: '0.15 mg/L', ja: '酒気帯び運転の処罰基準（呼気1リットル中アルコール濃度）', zh: '酒驾（酒气带驾驶）处罚基准：呼气酒精浓度≥0.15mg/L（零容忍，喝一点就违法）' },
       { value: '40m / 100m', ja: '前照灯の照射距離（下向き40m・上向き100m）', zh: '夜间前大灯照射距离：近光灯40米、远光灯100米（原则远光，会车/跟车切近光）' },
@@ -3378,8 +3404,8 @@ const LANES_QUESTIONS = [
     cnDiff: false,
     ja: '前の車が原動機付自転車や軽車両（自転車）であれば、追越し禁止場所であっても追い越すことができる。',
     zh: '只要前方是轻便摩托车（原付）或轻车辆（自行车），即使在禁止超车路段也可以超车。',
-    expJa: '追越し禁止場所では、自動車や原動機付自転車を追い越すことはできません。ただし、「軽車両（自転車等）」だけは追い越すことができます（横断歩道とその手前30mを除く）。',
-    expZh: '错误。极易丢分的细节题！在禁止超车路段，不得超越汽车和「原付（轻便摩托）」，仅允许超越「軽車両（自行车等）」（且在斑马线及其前30m连自行车也不能超！）。',
+    expJa: '追越し禁止場所では、自動車や原動機付自転車を追い越すことはできません。ただし、「軽車両（自転車等）」は法定の追越し禁止対象から除かれています（なお、横断歩道の手前で停止している車の側方を通過する前には必ず一時停止が必要です）。',
+    expZh: '错误。极易丢分的细节题！在禁止超车路段，不得超越汽车和「原付（轻便摩托）」，而「軽車両（自行车等）」不在法定禁止超车对象内（但注意：若斑马线前有停放/等待的车辆，超越前必须先一时停止！）。',
     keywords: ['原付は追越し禁止 / 禁超原付', '軽車両は例外 / 轻车辆除外']
   },
   {
@@ -3815,7 +3841,7 @@ const INTERSECTIONS_QUESTIONS = [
 
 // --- src/data/questions/pedestrians.js ---
 /**
- * 05. 歩行者・自転車・横断歩道 (行人、自行车与斑马线) — 20問
+ * 05. 歩行者・自転車・横断歩道 (行人、自行车与斑马线) — 21問
  */
 const PEDESTRIANS_QUESTIONS = [
   {
@@ -3863,7 +3889,7 @@ const PEDESTRIANS_QUESTIONS = [
     ja: '横断歩道の手前30メートル以内では、自動車の追越しは禁止されているが、進路を変えない「追抜き」であれば問題ない。',
     zh: '在斑马线前30米以内，禁止变道超车（追越し），但不变道直接超越（追抜き）是被允许的。',
     expJa: '横断歩道・自転車横断帯とその手前30m以内では、追越しだけでなく、進路を変えない「追抜き」も禁止されています（軽車両を除く）。',
-    expZh: '错误。这是「追抜き」也被明文禁止的特殊场所！斑马线及自行车横道本身和其前方30米以内，无论是「追越し」还是「追抜き」一律禁止！',
+    expZh: '错误。这是「追抜き」也被明文禁止的特殊场所！斑马线及自行车横道本身和其前方30米以内，除軽車両（自行车等）外，无论是「追越し」还是「追抜き」一律禁止！',
     keywords: ['横断歩道手前30m / 斑马线前30m', '追越しも追抜きも禁止 / 超车与超越均禁止']
   },
   {
@@ -4725,7 +4751,7 @@ const RAILWAY_EMERGENCY_QUESTIONS = [
     difficulty: 2,
     cnDiff: false,
     ja: '「軌道敷内通行可」の標識があって軌道敷内を通行しているときでも、後方から路面電車が近づいてきたら、速やかに軌道敷外へ出るか十分な距離を保たなければならない。',
-    zh: '即使在设有「軌道敷内通行可」标志的路段驶入电车轨道，只要后方有路面电车逼近，仍必须尽快驶离轨道或保持不防碍电车的距离。',
+    zh: '即使在设有「軌道敷内通行可」标志的路段驶入电车轨道，只要后方有路面电车逼近，仍必须尽快驶离轨道或保持不妨碍电车的距离。',
     expJa: '軌道敷内通行可の区間でも、路面電車の通行を妨げてはなりません。',
     expZh: '正确。即使获准借道电车轨道，路面电车始终拥有优先通行权，绝不可挡住电车。',
     keywords: ['軌道敷内通行可 / 允许通行轨道', '電車の妨害禁止 / 不得妨碍电车']
@@ -5101,7 +5127,7 @@ const EXPRESSWAY_QUESTIONS = [
     difficulty: 2,
     cnDiff: false,
     ja: '高速道路の加速車線から本線車道へ合流するときは、加速車線で十分に加速してから、本線車道を通行している車の進行を妨げないように合流する。',
-    zh: '从高速公路加速车道汇入主车道时，应在加速车道充分提速，在不防碍主路行驶车辆的前提下汇入。',
+    zh: '从高速公路加速车道汇入主车道时，应在加速车道充分提速，在不妨碍主路行驶车辆的前提下汇入。',
     expJa: '本線車道を通行する車が優先です。加速車線で本線と同程度の速度まで上げ、合図を出して安全に合流します。',
     expZh: '正确。主路车辆优先，汇入车辆必须在加速车道充分提速、打右转向灯并找准空隙平稳并线，切忌在加速车道末端突然刹停！',
     keywords: ['加速車線 / 加速车道', '本線車道優先 / 主车道优先']
@@ -5422,8 +5448,8 @@ const LICENSING_RULES_QUESTIONS = [
     cnDiff: false,
     ja: '乗車定員5名の普通乗用車には、大人5名に加えて、6歳未満の幼児1名を大人が膝の上に抱っこして乗せることができる。',
     zh: '核载5人的普通轿车，除了5名成人外，还可以由成人抱在腿上多搭乘1名未满6岁的幼儿。',
-    expJa: '12歳未満の子どもは3人で大人2人分として換算されます（大人4名＋12歳未満の子ども2名＝定員5名相当は可）。大人5名＋幼児1名は定員超過違反であり、かつチャイルドシート義務違反・極めて危険です。',
-    expZh: '错误。日本载客换算规则：12岁以下儿童按「1.5名儿童＝1名成人」（3儿童＝2成人）计算。5名成人已满员，多抱1名幼儿既超员又违反安全座椅规定！',
+    expJa: '12歳未満の子どもは3人で大人2人分として換算されます（大人3名＋12歳未満の子ども3名＝定員5名相当は可）。大人5名＋幼児1名は定員超過違反であり、かつチャイルドシート義務違反・極めて危険です。',
+    expZh: '错误。日本载客换算规则：12岁以下儿童按「1.5名儿童＝1名成人」（3儿童＝2成人）计算，如5座车可乘3成人+3儿童。5名成人已满员，多抱1名幼儿既超员又违反安全座椅规定！',
     keywords: ['乗車定員 / 核载人数', '12歳未満3人＝大人2人 / 3名儿童抵2名成人']
   },
   {
@@ -5495,7 +5521,7 @@ const LICENSING_RULES_QUESTIONS = [
     ja: '自動車の車検（自動車検査証の有効期間）が切れていても、自賠責保険（強制保険）に入っていれば公道を運転してよい。',
     zh: '即使汽车年检（車検）已经过期，只要买了强制保险（自賠責保険），就可以上公道行驶。',
     expJa: '車検切れ（無車検運行）および自賠責保険切れ（無保険運行）はいずれも重大な法令違反であり、両方とも有効でなければ公道を走行できません。',
-    expZh: '错误。车检有效（車検）与强制险有效（自賠責保険）缺一不可！车检过期上路（無車検運行）直接扣6分并可吊销驾照及判刑！',
+    expZh: '错误。车检有效（車検）与强制险有效（自賠責保険）缺一不可！车检过期上路（無車検運行）直接扣6分并面临暂扣驾照（免停30天）及刑事处罚！',
     keywords: ['無車検運行禁止 / 严禁脱审车上路', '自賠責保険 / 交强险']
   },
   {
@@ -5847,7 +5873,7 @@ const ACCIDENTS_SAFETY_QUESTIONS = [
 
 
 /**
- * 全12分野・全249問 総合問題バンク
+ * 全12分野・全250問 総合問題バンク
  */
 const ALL_QUESTIONS = [
   ...SIGNALS_QUESTIONS,
@@ -5873,6 +5899,7 @@ function getQuestionsByCategory(categoryId) {
 
 
 const STORAGE_KEY = 'gaimen_kirikae_studio_v1';
+const VALID_LANG_MODES = new Set(['bi', 'ja', 'zh']);
 
 const DEFAULT_STATE = {
   langMode: 'bi', // 'bi' | 'ja' | 'zh'
@@ -5882,19 +5909,72 @@ const DEFAULT_STATE = {
   exams: []       // recent mock exam summaries
 };
 
+function isPlainObject(val) {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+/**
+ * 厳格な状態サニタイズ（破損データ・不正JSONインポートによるXSSやクラッシュを防止）
+ */
+function normalizeState(raw) {
+  const clean = structuredClone(DEFAULT_STATE);
+  if (!isPlainObject(raw)) return clean;
+
+  if (typeof raw.langMode === 'string' && VALID_LANG_MODES.has(raw.langMode)) {
+    clean.langMode = raw.langMode;
+  }
+
+  if (isPlainObject(raw.history)) {
+    for (const [qid, entry] of Object.entries(raw.history)) {
+      if (!QUESTION_MAP[qid] || !isPlainObject(entry)) continue;
+      const attempts = Math.max(0, Math.floor(Number(entry.attempts) || 0));
+      const correct = Math.max(0, Math.min(attempts, Math.floor(Number(entry.correct) || 0)));
+      const wrong = Math.max(0, Math.min(attempts, Math.floor(Number(entry.wrong) || 0)));
+      const lastCorrect = typeof entry.lastCorrect === 'boolean' ? entry.lastCorrect : null;
+      const updatedAt = Number.isFinite(Number(entry.updatedAt)) ? Number(entry.updatedAt) : 0;
+      clean.history[qid] = { attempts, correct, wrong, lastCorrect, updatedAt };
+    }
+  }
+
+  if (Array.isArray(raw.mistakes)) {
+    clean.mistakes = [...new Set(raw.mistakes.filter(id => typeof id === 'string' && Boolean(QUESTION_MAP[id])))];
+  }
+
+  if (Array.isArray(raw.bookmarks)) {
+    clean.bookmarks = [...new Set(raw.bookmarks.filter(id => typeof id === 'string' && Boolean(QUESTION_MAP[id])))];
+  }
+
+  if (Array.isArray(raw.exams)) {
+    clean.exams = raw.exams
+      .filter(e => isPlainObject(e) && Number(e.total) > 0)
+      .slice(0, 30)
+      .map((e, idx) => {
+        const total = Math.max(1, Math.floor(Number(e.total)));
+        const correct = Math.max(0, Math.min(total, Math.floor(Number(e.correct) || 0)));
+        const durationSec = Math.max(0, Math.floor(Number(e.durationSec) || 0));
+        const passed = Boolean(e.passed);
+        const dateVal = typeof e.date === 'string' && !Number.isNaN(Date.parse(e.date))
+          ? e.date
+          : new Date().toISOString();
+        return {
+          id: typeof e.id === 'string' ? e.id.slice(0, 40) : `EX-${idx}`,
+          date: dateVal,
+          total,
+          correct,
+          passed,
+          durationSec
+        };
+      });
+  }
+
+  return clean;
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    return {
-      ...structuredClone(DEFAULT_STATE),
-      ...parsed,
-      history: parsed.history || {},
-      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
-      bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
-      exams: Array.isArray(parsed.exams) ? parsed.exams : []
-    };
+    return normalizeState(JSON.parse(raw));
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
@@ -5911,6 +5991,22 @@ function persist() {
   }
   listeners.forEach(fn => fn(state));
 }
+
+function applyAnswerInPlace(qid, isCorrect) {
+  if (!QUESTION_MAP[qid]) return;
+  const prev = state.history[qid] || { attempts: 0, correct: 0, wrong: 0, lastCorrect: null, updatedAt: 0 };
+  state.history[qid] = {
+    attempts: prev.attempts + 1,
+    correct: prev.correct + (isCorrect ? 1 : 0),
+    wrong: prev.wrong + (isCorrect ? 0 : 1),
+    lastCorrect: isCorrect,
+    updatedAt: Date.now()
+  };
+
+  if (!isCorrect && !state.mistakes.includes(qid)) {
+    state.mistakes.unshift(qid);
+  }
+}
 const store = {
   getState() {
     return state;
@@ -5922,25 +6018,20 @@ const store = {
   },
 
   setLangMode(mode) {
-    if (!['bi', 'ja', 'zh'].includes(mode)) return;
+    if (!VALID_LANG_MODES.has(mode)) return;
     state.langMode = mode;
     persist();
   },
 
   recordAnswer(qid, isCorrect) {
-    const prev = state.history[qid] || { attempts: 0, correct: 0, wrong: 0, lastCorrect: null, updatedAt: 0 };
-    state.history[qid] = {
-      attempts: prev.attempts + 1,
-      correct: prev.correct + (isCorrect ? 1 : 0),
-      wrong: prev.wrong + (isCorrect ? 0 : 1),
-      lastCorrect: isCorrect,
-      updatedAt: Date.now()
-    };
+    applyAnswerInPlace(qid, isCorrect);
+    persist();
+  },
 
-    if (!isCorrect) {
-      if (!state.mistakes.includes(qid)) {
-        state.mistakes.unshift(qid);
-      }
+  recordAnswers(entries) {
+    if (!Array.isArray(entries) || entries.length === 0) return;
+    for (const { qid, isCorrect } of entries) {
+      applyAnswerInPlace(qid, isCorrect);
     }
     persist();
   },
@@ -5956,6 +6047,7 @@ const store = {
   },
 
   toggleBookmark(qid) {
+    if (!QUESTION_MAP[qid]) return false;
     if (state.bookmarks.includes(qid)) {
       state.bookmarks = state.bookmarks.filter(id => id !== qid);
     } else {
@@ -5977,7 +6069,10 @@ const store = {
     state.exams.unshift({
       id: `EX-${Date.now()}`,
       date: new Date().toISOString(),
-      ...result
+      total: result.total,
+      correct: result.correct,
+      passed: result.passed,
+      durationSec: result.durationSec
     });
     if (state.exams.length > 30) {
       state.exams = state.exams.slice(0, 30);
@@ -6005,14 +6100,16 @@ const store = {
     const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
     const passedExams = state.exams.filter(e => e.passed && e.total === 50).length;
     const totalFullExams = state.exams.filter(e => e.total === 50).length;
+    const validMistakeCount = state.mistakes.filter(id => Boolean(QUESTION_MAP[id])).length;
+    const validBookmarkCount = state.bookmarks.filter(id => Boolean(QUESTION_MAP[id])).length;
 
     return {
       total,
       answered,
       mastered,
       accuracy,
-      mistakeCount: state.mistakes.length,
-      bookmarkCount: state.bookmarks.length,
+      mistakeCount: validMistakeCount,
+      bookmarkCount: validBookmarkCount,
       passedExams,
       totalFullExams
     };
@@ -6053,17 +6150,10 @@ const store = {
 
   importJSON(raw) {
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || typeof parsed.history !== 'object') {
+    if (!isPlainObject(parsed) || !isPlainObject(parsed.history)) {
       throw new Error('Invalid backup format');
     }
-    state = {
-      ...structuredClone(DEFAULT_STATE),
-      ...parsed,
-      history: parsed.history || {},
-      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
-      bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
-      exams: Array.isArray(parsed.exams) ? parsed.exams : []
-    };
+    state = normalizeState(parsed);
     persist();
   },
 
@@ -6220,7 +6310,7 @@ function buildPracticeDeck(options = {}) {
     titleZh = '高频陷阱・难题攻坚';
   } else if (type === 'mistakes') {
     list = state.mistakes.map(id => QUESTION_MAP[id]).filter(Boolean);
-    titleJa = '錯題ノート復習';
+    titleJa = '誤答ノート復習';
     titleZh = '错题本攻坚';
   } else if (type === 'bookmarks') {
     list = state.bookmarks.map(id => QUESTION_MAP[id]).filter(Boolean);
@@ -6228,8 +6318,8 @@ function buildPracticeDeck(options = {}) {
     titleZh = '收藏夹复习';
   } else {
     list = [...ALL_QUESTIONS];
-    titleJa = '全250問 総合練習';
-    titleZh = '全250题 综合练习';
+    titleJa = `全${ALL_QUESTIONS.length}問 総合練習`;
+    titleZh = `全${ALL_QUESTIONS.length}题 综合练习`;
   }
 
   if (onlyUnseen && type !== 'mistakes' && type !== 'bookmarks') {
@@ -6277,8 +6367,14 @@ function renderHeader(activeTab, langMode) {
     { id: 'mock', ja: '模擬試験', zh: '模拟考' },
     { id: 'signs', ja: '標識図鑑', zh: '标志图鉴' },
     { id: 'cheatsheet', ja: '速査・ガイド', zh: '速查指南' },
-    { id: 'notebook', ja: '錯題・記録', zh: '错题记录', badge: stats.mistakeCount }
+    { id: 'notebook', ja: '誤答・記録', zh: '错题记录', badge: stats.mistakeCount }
   ];
+
+  const brandSub = langMode === 'ja'
+    ? '50問新制・日中バイリンガル問題集'
+    : langMode === 'zh'
+    ? '50题新制 · 中日双语题库'
+    : '50問新制 · 日中双语题库';
 
   return `
     <div class="header-inner">
@@ -6294,7 +6390,7 @@ function renderHeader(activeTab, langMode) {
         </span>
         <span class="brand-text">
           <span class="brand-title">${langMode === 'zh' ? '外免切替 知识确认' : '外免切替 知識確認'}</span>
-          <span class="brand-sub">50問新制 · 日中双语题库</span>
+          <span class="brand-sub">${brandSub}</span>
         </span>
       </button>
 
@@ -6303,18 +6399,19 @@ function renderHeader(activeTab, langMode) {
           <button type="button"
             id="nav-${item.id}"
             class="nav-btn ${activeTab === item.id ? 'active' : ''}"
+            ${activeTab === item.id ? 'aria-current="page"' : ''}
             data-action="nav"
             data-tab="${item.id}">
-            <span>${langMode === 'ja' ? item.ja : langMode === 'zh' ? item.zh : `${item.ja}`}</span>
+            <span>${langMode === 'zh' ? item.zh : item.ja}</span>
             ${item.badge > 0 ? `<span class="nav-badge">${item.badge}</span>` : ''}
           </button>
         `).join('')}
       </nav>
 
       <div class="lang-switcher" role="group" aria-label="Language display mode">
-        <button type="button" id="lang-bi" class="lang-btn ${langMode === 'bi' ? 'active' : ''}" data-action="set-lang" data-lang="bi">日中</button>
-        <button type="button" id="lang-ja" class="lang-btn ${langMode === 'ja' ? 'active' : ''}" data-action="set-lang" data-lang="ja">日本語</button>
-        <button type="button" id="lang-zh" class="lang-btn ${langMode === 'zh' ? 'active' : ''}" data-action="set-lang" data-lang="zh">中文</button>
+        <button type="button" id="lang-bi" class="lang-btn ${langMode === 'bi' ? 'active' : ''}" aria-pressed="${langMode === 'bi'}" data-action="set-lang" data-lang="bi">日中</button>
+        <button type="button" id="lang-ja" class="lang-btn ${langMode === 'ja' ? 'active' : ''}" aria-pressed="${langMode === 'ja'}" data-action="set-lang" data-lang="ja">日本語</button>
+        <button type="button" id="lang-zh" class="lang-btn ${langMode === 'zh' ? 'active' : ''}" aria-pressed="${langMode === 'zh'}" data-action="set-lang" data-lang="zh">中文</button>
       </div>
     </div>
   `;
@@ -6343,7 +6440,7 @@ function renderHome(langMode) {
             ${biText('50問 本番模擬を開始', '开始50题全真模拟', langMode)}
           </button>
           <button type="button" id="btn-start-all-practice" class="btn btn-secondary" data-action="start-practice" data-type="all">
-            ${biText('全250問 ランダム練習', '全250题随机刷题', langMode)}
+            ${biText(`全${stats.total}問 ランダム練習`, `全${stats.total}题随机刷题`, langMode)}
           </button>
           <button type="button" id="btn-start-mock-15" class="btn btn-secondary" data-action="start-mock" data-mode="15">
             ${biText('15問ミニ模擬', '15题速测', langMode)}
@@ -6362,11 +6459,11 @@ function renderHome(langMode) {
         </div>
         <div class="metric-box">
           <div class="metric-value">${stats.mistakeCount}</div>
-          <div class="metric-label">${uiLabel('錯題ノート', '待攻克错题', langMode)}</div>
+          <div class="metric-label">${uiLabel('誤答ノート', '待攻克错题', langMode)}</div>
         </div>
         <div class="metric-box">
           <div class="metric-value">${stats.passedExams} / ${stats.totalFullExams}</div>
-          <div class="metric-label">${uiLabel('模擬合格', '模拟考合格', langMode)}</div>
+          <div class="metric-label">${uiLabel('50問模擬合格', '50题模拟合格', langMode)}</div>
         </div>
       </div>
     </section>
@@ -6409,7 +6506,7 @@ function renderHome(langMode) {
         <span class="deck-tag ${stats.mistakeCount > 0 ? 'danger' : ''}">${stats.mistakeCount > 0 ? uiLabel('弱点克服', '精准复盘', langMode) : uiLabel('図鑑クイズ', '标志速记', langMode)}</span>
         <div class="deck-title">
           ${stats.mistakeCount > 0
-            ? biText('錯題ノートを一気に復習', '错题本集中攻坚', langMode)
+            ? biText('誤答ノートを一気に復習', '错题本集中攻坚', langMode)
             : biText('道路標識図鑑・4択テスト', '道路标志图鉴与快闪测验', langMode)}
         </div>
         <div class="deck-meta">
@@ -6421,7 +6518,7 @@ function renderHome(langMode) {
 
     <div class="section-header">
       <div>
-        <h2 class="section-title">${biText('分野別練習（全12分野・250問）', '12大考点分类练习（全250题）', langMode)}</h2>
+        <h2 class="section-title">${biText(`分野別練習（全12分野・${stats.total}問）`, `12大考点分类练习（全${stats.total}题）`, langMode)}</h2>
         <p class="section-subtitle">${uiLabel('各分野をクリックして即座に練習を開始できます（解説・日中対訳つき）', '点击任意考点分类立即开始刷题，每题均配精准中日双语解析', langMode)}</p>
       </div>
     </div>
@@ -6463,9 +6560,12 @@ function renderPractice(session, langMode) {
   // Completed session summary
   if (session.finished) {
     const total = session.questions.length;
-    const correct = session.results.filter(r => r.correct).length;
-    const pct = Math.round((correct / total) * 100);
-    const wrongItems = session.results.filter(r => !r.correct);
+    const entries = Object.values(session.answersByIndex || {});
+    const answeredCount = entries.length;
+    const skippedCount = Math.max(0, total - answeredCount);
+    const correct = entries.filter(r => r.correct).length;
+    const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const wrongItems = entries.filter(r => !r.correct);
 
     return `
       <div class="result-banner ${pct >= 90 ? 'passed' : 'failed'}">
@@ -6473,7 +6573,10 @@ function renderPractice(session, langMode) {
           ${pct >= 90 ? biText('練習完了！素晴らしい正答率です', '练习完成！达到90%合格线', langMode) : biText('練習完了！誤答を復習しましょう', '练习完成！建议复盘错题', langMode)}
         </div>
         <div class="result-score">${correct} <span>/ ${total} (${pct}%)</span></div>
-        <p class="section-subtitle">${biText(session.titleJa, session.titleZh, langMode)}</p>
+        <p class="section-subtitle">
+          ${biText(session.titleJa, session.titleZh, langMode)}
+          ${skippedCount > 0 ? ` · ${uiLabel(`スキップ ${skippedCount}問`, `跳过 ${skippedCount}题`, langMode)}` : ''}
+        </p>
         <div class="hero-actions" style="justify-content:center;margin-top:20px;">
           <button type="button" class="btn btn-primary" data-action="restart-practice">${biText('もう一度練習する', '重新练习本组', langMode)}</button>
           ${wrongItems.length > 0 ? `<button type="button" class="btn btn-secondary" data-action="practice-session-wrongs">${biText(`今回の誤答(${wrongItems.length}問)のみ復習`, `仅重练本次错题(${wrongItems.length}题)`, langMode)}</button>` : ''}
@@ -6486,8 +6589,10 @@ function renderPractice(session, langMode) {
   const q = session.questions[session.index];
   const cat = CATEGORY_MAP[q.category];
   const sign = q.signId ? SIGN_MAP[q.signId] : null;
-  const answered = session.currentAnswer !== null;
-  const isCorrect = answered && session.currentAnswer === q.answer;
+  const recorded = session.answersByIndex?.[session.index] || null;
+  const answered = recorded !== null;
+  const userAns = recorded ? recorded.userAnswer : null;
+  const isCorrect = answered && recorded.correct;
   const bookmarked = store.isBookmarked(q.id);
   const inMistakes = store.isMistake(q.id);
   const pct = Math.round(((session.index + (answered ? 1 : 0)) / session.questions.length) * 100);
@@ -6505,7 +6610,7 @@ function renderPractice(session, langMode) {
       <div class="progress-fill" style="width:${pct}%"></div>
     </div>
 
-    <article class="question-card mode-${langMode}">
+    <article class="question-card mode-${escapeHtml(langMode)}">
       <div class="q-header">
         <div class="q-badges">
           <span class="pill pill-id">${q.id}</span>
@@ -6515,11 +6620,11 @@ function renderPractice(session, langMode) {
         </div>
         <div class="q-tools">
           ${langMode !== 'bi' ? `
-            <button type="button" id="btn-peek-lang" class="icon-btn ${session.peek ? 'active' : ''}" data-action="toggle-peek">
+            <button type="button" id="btn-peek-lang" class="icon-btn ${session.peek ? 'active' : ''}" aria-pressed="${session.peek}" data-action="toggle-peek">
               ${langMode === 'ja' ? (session.peek ? '中国語を隠す' : '中国語を見る (T)') : (session.peek ? '隐藏日文原题' : '看日文原题 (T)')}
             </button>
           ` : ''}
-          <button type="button" id="btn-bookmark" class="icon-btn ${bookmarked ? 'active' : ''}" data-action="toggle-bookmark" data-qid="${q.id}">
+          <button type="button" id="btn-bookmark" class="icon-btn ${bookmarked ? 'active' : ''}" aria-pressed="${bookmarked}" data-action="toggle-bookmark" data-qid="${q.id}">
             ${bookmarked ? '★' : '☆'} ${langMode === 'zh' ? (bookmarked ? '已收藏' : '收藏') : (bookmarked ? '保存済' : '保存')}
           </button>
         </div>
@@ -6534,7 +6639,7 @@ function renderPractice(session, langMode) {
       <div class="answer-grid">
         <button type="button"
           id="btn-ans-true"
-          class="ans-btn ans-true ${answered ? (q.answer === true ? 'state-correct' : session.currentAnswer === true ? 'state-wrong' : 'state-dim') : ''}"
+          class="ans-btn ans-true ${answered ? (q.answer === true ? 'state-correct' : userAns === true ? 'state-wrong' : 'state-dim') : ''}"
           data-action="answer-practice"
           data-val="true"
           ${answered ? 'disabled' : ''}>
@@ -6547,7 +6652,7 @@ function renderPractice(session, langMode) {
 
         <button type="button"
           id="btn-ans-false"
-          class="ans-btn ans-false ${answered ? (q.answer === false ? 'state-correct' : session.currentAnswer === false ? 'state-wrong' : 'state-dim') : ''}"
+          class="ans-btn ans-false ${answered ? (q.answer === false ? 'state-correct' : userAns === false ? 'state-wrong' : 'state-dim') : ''}"
           data-action="answer-practice"
           data-val="false"
           ${answered ? 'disabled' : ''}>
@@ -6568,7 +6673,7 @@ function renderPractice(session, langMode) {
             </span>
             ${inMistakes && isCorrect ? `
               <button type="button" class="btn btn-secondary btn-sm" data-action="remove-mistake" data-qid="${q.id}">
-                ${uiLabel('錯題から外す', '移出错题本', langMode)}
+                ${uiLabel('誤答から外す', '移出错题本', langMode)}
               </button>
             ` : ''}
           </div>
@@ -6653,21 +6758,28 @@ function renderMockLanding(langMode) {
       </div>
     ` : `
       <div class="history-list">
-        ${exams.slice(0, 10).map(e => `
-          <div class="history-row">
-            <div>
-              <strong style="color:${e.passed ? 'var(--maru)' : 'var(--batsu)'};">
-                ${e.passed ? uiLabel('合格', '合格', langMode) : uiLabel('不合格', '未合格', langMode)}
-              </strong>
-              <span style="margin-left:10px;font-weight:700;">${e.correct} / ${e.total} (${Math.round((e.correct / e.total) * 100)}%)</span>
-              <span style="margin-left:10px;color:var(--ink-muted);font-size:0.84rem;">${e.total === 50 ? '50問本番' : '15問ミニ'}</span>
+        ${exams.slice(0, 10).map(e => {
+          const total = Math.max(1, Number(e.total) || 1);
+          const correct = Math.max(0, Math.min(total, Number(e.correct) || 0));
+          const modeTag = total === 50
+            ? (langMode === 'zh' ? '50题全真' : '50問本番')
+            : (langMode === 'zh' ? '15题速测' : '15問ミニ');
+          return `
+            <div class="history-row">
+              <div>
+                <strong style="color:${e.passed ? 'var(--maru)' : 'var(--batsu)'};">
+                  ${e.passed ? uiLabel('合格', '合格', langMode) : uiLabel('不合格', '未合格', langMode)}
+                </strong>
+                <span style="margin-left:10px;font-weight:700;">${correct} / ${total} (${Math.round((correct / total) * 100)}%)</span>
+                <span style="margin-left:10px;color:var(--ink-muted);font-size:0.84rem;">${modeTag}</span>
+              </div>
+              <div style="font-size:0.84rem;color:var(--ink-secondary);display:flex;gap:14px;">
+                <span>${langMode === 'zh' ? '用时' : '所要時間'} ${formatDuration(e.durationSec)}</span>
+                <span>${escapeHtml(new Date(e.date).toLocaleString())}</span>
+              </div>
             </div>
-            <div style="font-size:0.84rem;color:var(--ink-secondary);display:flex;gap:14px;">
-              <span>${langMode === 'zh' ? '用时' : '所要時間'} ${formatDuration(e.durationSec)}</span>
-              <span>${new Date(e.date).toLocaleString()}</span>
-            </div>
-          </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     `}
   `;
@@ -6683,7 +6795,7 @@ function renderMockActive(exam, langMode) {
   return `
     <div class="study-topbar">
       <div class="study-meta-left">
-        <button type="button" class="btn btn-ghost btn-sm" data-action="abort-mock">✕ ${langMode === 'zh' ? '退出模拟' : '中断'}</button>
+        <button type="button" id="btn-abort-mock" class="btn btn-ghost btn-sm" data-action="abort-mock">✕ ${langMode === 'zh' ? '退出模拟' : '中断'}</button>
         <span class="study-title">${biText(exam.titleJa, exam.titleZh, langMode)}</span>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
@@ -6693,7 +6805,7 @@ function renderMockActive(exam, langMode) {
     </div>
 
     <div class="exam-layout">
-      <article class="question-card mode-${langMode}">
+      <article class="question-card mode-${escapeHtml(langMode)}">
         <div class="q-header">
           <div class="q-badges">
             <span class="pill pill-id">Q${exam.index + 1} · ${q.id}</span>
@@ -6701,11 +6813,11 @@ function renderMockActive(exam, langMode) {
           </div>
           <div class="q-tools">
             ${langMode !== 'bi' ? `
-              <button type="button" class="icon-btn ${exam.peek ? 'active' : ''}" data-action="toggle-mock-peek">
+              <button type="button" class="icon-btn ${exam.peek ? 'active' : ''}" aria-pressed="${exam.peek}" data-action="toggle-mock-peek">
                 ${langMode === 'ja' ? (exam.peek ? '中国語を隠す' : '中国語 (T)') : (exam.peek ? '隐藏日文' : '日文 (T)')}
               </button>
             ` : ''}
-            <button type="button" class="icon-btn ${isFlagged ? 'active' : ''}" data-action="toggle-mock-flag">
+            <button type="button" class="icon-btn ${isFlagged ? 'active' : ''}" aria-pressed="${isFlagged}" data-action="toggle-mock-flag">
               ⚑ ${langMode === 'zh' ? (isFlagged ? '取消标记' : '标记复查 (F)') : (isFlagged ? 'フラグ解除' : '見直し (F)')}
             </button>
           </div>
@@ -6720,29 +6832,37 @@ function renderMockActive(exam, langMode) {
         <div class="answer-grid">
           <button type="button"
             class="ans-btn ans-true ${userAns === true ? 'selected' : ''}"
+            aria-pressed="${userAns === true}"
             data-action="answer-mock"
             data-val="true">
             <span class="ans-symbol">○</span>
             <span class="ans-text">
               <span class="ans-main">${biText('正しい', '正确', langMode)}</span>
-              <span class="ans-key">Key: O / ←</span>
+              <span class="ans-key">Key: O / 1</span>
             </span>
           </button>
 
           <button type="button"
             class="ans-btn ans-false ${userAns === false ? 'selected' : ''}"
+            aria-pressed="${userAns === false}"
             data-action="answer-mock"
             data-val="false">
             <span class="ans-symbol">×</span>
             <span class="ans-text">
               <span class="ans-main">${biText('誤り', '错误', langMode)}</span>
-              <span class="ans-key">Key: X / →</span>
+              <span class="ans-key">Key: X / 2</span>
             </span>
           </button>
         </div>
 
         <div class="study-footer">
           <button type="button" class="btn btn-secondary btn-sm" data-action="mock-prev" ${exam.index === 0 ? 'disabled' : ''}>← ${langMode === 'zh' ? '上一题' : '前へ'}</button>
+          <div class="kbd-hint">
+            <span><kbd>O</kbd>/<kbd>1</kbd> ○</span>
+            <span><kbd>X</kbd>/<kbd>2</kbd> ×</span>
+            <span><kbd>←</kbd><kbd>→</kbd> ${langMode === 'zh' ? '切题' : '移動'}</span>
+            <span><kbd>F</kbd> ${langMode === 'zh' ? '标记' : '見直し'}</span>
+          </div>
           <div style="display:flex;gap:8px;">
             ${exam.index + 1 < exam.questions.length ? `
               <button type="button" class="btn btn-primary" data-action="mock-next">${langMode === 'zh' ? '下一题' : '次へ'} →</button>
@@ -6763,7 +6883,7 @@ function renderMockActive(exam, langMode) {
             const isCur = idx === exam.index;
             const isAns = exam.answers[item.id] !== undefined;
             const isFlg = exam.flags.has(item.id);
-            return `<button type="button" class="sheet-dot ${isCur ? 'current' : ''} ${isAns ? 'answered' : ''} ${isFlg ? 'flagged' : ''}" data-action="mock-jump" data-idx="${idx}">${idx + 1}</button>`;
+            return `<button type="button" class="sheet-dot ${isCur ? 'current' : ''} ${isAns ? 'answered' : ''} ${isFlg ? 'flagged' : ''}" ${isCur ? 'aria-current="step"' : ''} data-action="mock-jump" data-idx="${idx}">${idx + 1}</button>`;
           }).join('')}
         </div>
         <button type="button" id="btn-submit-exam" class="btn btn-primary" style="width:100%;" data-action="submit-mock">
@@ -6822,10 +6942,10 @@ function renderMockResult(exam, langMode) {
     <div class="toolbar-row">
       <h2 class="section-title">${biText('解答・解説レビュー', '试卷逐题复盘', langMode)}</h2>
       <div class="filter-tabs">
-        <button type="button" class="filter-tab ${reviewFilter === 'wrong' ? 'active' : ''}" data-action="set-review-filter" data-filter="wrong">
+        <button type="button" class="filter-tab ${reviewFilter === 'wrong' ? 'active' : ''}" aria-pressed="${reviewFilter === 'wrong'}" data-action="set-review-filter" data-filter="wrong">
           ${uiLabel(`誤答のみ (${result.total - result.correct})`, `仅看错题 (${result.total - result.correct})`, langMode)}
         </button>
-        <button type="button" class="filter-tab ${reviewFilter === 'all' ? 'active' : ''}" data-action="set-review-filter" data-filter="all">
+        <button type="button" class="filter-tab ${reviewFilter === 'all' ? 'active' : ''}" aria-pressed="${reviewFilter === 'all'}" data-action="set-review-filter" data-filter="all">
           ${uiLabel(`全問表示 (${result.total})`, `全部题目 (${result.total})`, langMode)}
         </button>
       </div>
@@ -6839,16 +6959,22 @@ function renderMockResult(exam, langMode) {
       <div class="review-list">
         ${shown.map(({ q, idx, userAns, correct }) => {
           const sign = q.signId ? SIGN_MAP[q.signId] : null;
+          const statusLabel = correct
+            ? (langMode === 'zh' ? '○ 正确' : '○ 正解')
+            : (langMode === 'zh' ? '× 错误' : '× 不正解');
+          const unansLabel = langMode === 'zh' ? '未作答' : '未回答';
+          const ansLabel = langMode === 'zh' ? '你的作答' : 'あなたの解答';
+          const keyLabel = langMode === 'zh' ? '正确答案' : '正解';
           return `
-            <div class="review-item ${correct ? 'correct' : 'wrong'} mode-${langMode}">
+            <div class="review-item ${correct ? 'correct' : 'wrong'} mode-${escapeHtml(langMode)}">
               <div class="q-header" style="margin-bottom:10px;">
                 <div class="q-badges">
                   <span class="pill pill-id">Q${idx + 1} · ${q.id}</span>
                   <span class="pill" style="background:${correct ? 'var(--maru-soft)' : 'var(--batsu-soft)'};color:${correct ? 'var(--maru)' : 'var(--batsu)'};">
-                    ${correct ? '○ 正解' : '× 不正解'}（${langMode === 'zh' ? '你的作答' : 'あなたの解答'}: ${userAns === undefined ? '未回答' : userAns ? '○' : '×'} / ${langMode === 'zh' ? '正解' : '正解'}: ${q.answer ? '○' : '×'}）
+                    ${statusLabel}（${ansLabel}: ${userAns === undefined ? unansLabel : userAns ? '○' : '×'} / ${keyLabel}: ${q.answer ? '○' : '×'}）
                   </span>
                 </div>
-                <button type="button" class="icon-btn ${store.isBookmarked(q.id) ? 'active' : ''}" data-action="toggle-bookmark" data-qid="${q.id}">
+                <button type="button" class="icon-btn ${store.isBookmarked(q.id) ? 'active' : ''}" aria-pressed="${store.isBookmarked(q.id)}" data-action="toggle-bookmark" data-qid="${q.id}">
                   ${store.isBookmarked(q.id) ? '★' : '☆'}
                 </button>
               </div>
@@ -6866,14 +6992,8 @@ function renderMockResult(exam, langMode) {
     `}
   `;
 }
-function renderSignsView(uiState, langMode) {
-  if (uiState.signQuiz) {
-    return renderSignQuiz(uiState.signQuiz, langMode);
-  }
-
-  const group = uiState.signGroup || 'all';
-  const query = (uiState.signSearch || '').trim().toLowerCase();
-
+function renderSignsGridHtml(group, queryRaw, langMode) {
+  const query = (queryRaw || '').trim().toLowerCase();
   const filtered = SIGNS.filter(s => {
     if (group !== 'all' && s.group !== group) return false;
     if (!query) return true;
@@ -6884,6 +7004,37 @@ function renderSignsView(uiState, langMode) {
       s.descZh.toLowerCase().includes(query)
     );
   });
+
+  if (filtered.length === 0) {
+    return `
+      <div class="empty-state" style="grid-column:1 / -1;">
+        <p>${uiLabel('該当する標識が見つかりませんでした。検索語を変えてお試しください。', '未找到匹配的道路标志，请尝试其他关键词。', langMode)}</p>
+      </div>
+    `;
+  }
+
+  return filtered.map(s => `
+    <article class="sign-card">
+      <div class="sign-card-top">
+        <div class="sign-svg-wrap">${s.svg}</div>
+        <div>
+          ${langMode !== 'zh' ? `<div class="sign-name-ja" lang="ja">${escapeHtml(s.ja)}</div>` : ''}
+          ${langMode !== 'ja' ? `<div class="sign-name-zh" lang="zh-CN" ${langMode === 'zh' ? 'style="font-size:0.95rem;color:var(--ink-primary);"' : ''}>${escapeHtml(s.zh)}</div>` : ''}
+        </div>
+      </div>
+      <div class="sign-desc">
+        ${renderBilingualBlock(s.descJa, s.descZh, langMode, { peek: false })}
+      </div>
+      ${langMode !== 'ja' && s.tipZh ? `<div class="sign-tip" lang="zh-CN">💡 ${escapeHtml(s.tipZh)}</div>` : ''}
+    </article>
+  `).join('');
+}
+function renderSignsView(uiState, langMode) {
+  if (uiState.signQuiz) {
+    return renderSignQuiz(uiState.signQuiz, langMode);
+  }
+
+  const group = uiState.signGroup || 'all';
 
   return `
     <div class="section-header">
@@ -6900,31 +7051,17 @@ function renderSignsView(uiState, langMode) {
 
     <div class="toolbar-row">
       <div class="filter-tabs">
-        <button type="button" class="filter-tab ${group === 'all' ? 'active' : ''}" data-action="set-sign-group" data-group="all">${uiLabel('すべて', '全部', langMode)} (${SIGNS.length})</button>
+        <button type="button" class="filter-tab ${group === 'all' ? 'active' : ''}" aria-pressed="${group === 'all'}" data-action="set-sign-group" data-group="all">${uiLabel('すべて', '全部', langMode)} (${SIGNS.length})</button>
         ${SIGN_GROUPS.map(g => {
           const count = SIGNS.filter(s => s.group === g.id).length;
-          return `<button type="button" class="filter-tab ${group === g.id ? 'active' : ''}" data-action="set-sign-group" data-group="${g.id}">${langMode === 'zh' ? g.zh.split('（')[0] : g.ja} (${count})</button>`;
+          return `<button type="button" class="filter-tab ${group === g.id ? 'active' : ''}" aria-pressed="${group === g.id}" data-action="set-sign-group" data-group="${g.id}">${langMode === 'zh' ? g.zh.split('（')[0] : g.ja} (${count})</button>`;
         }).join('')}
       </div>
       <input type="search" id="sign-search-input" class="search-input" value="${escapeHtml(uiState.signSearch || '')}" placeholder="${langMode === 'zh' ? '搜索标志名称或规则...' : '標識名・キーワードで検索...'}" data-action="search-signs" />
     </div>
 
-    <div class="signs-grid">
-      ${filtered.map(s => `
-        <article class="sign-card">
-          <div class="sign-card-top">
-            <div class="sign-svg-wrap">${s.svg}</div>
-            <div>
-              <div class="sign-name-ja" lang="ja">${escapeHtml(s.ja)}</div>
-              <div class="sign-name-zh" lang="zh-CN">${escapeHtml(s.zh)}</div>
-            </div>
-          </div>
-          <div class="sign-desc">
-            ${renderBilingualBlock(s.descJa, s.descZh, langMode, { peek: false })}
-          </div>
-          ${s.tipZh ? `<div class="sign-tip" lang="zh-CN">💡 ${escapeHtml(s.tipZh)}</div>` : ''}
-        </article>
-      `).join('')}
+    <div id="signs-grid-container" class="signs-grid">
+      ${renderSignsGridHtml(group, uiState.signSearch, langMode)}
     </div>
   `;
 }
@@ -6957,8 +7094,8 @@ function renderSignQuiz(quiz, langMode) {
     </div>
 
     <div class="question-card">
-      <div class="q-sign-stage" style="padding:24px;">
-        <div style="width:136px;height:136px;">${cur.target.svg}</div>
+      <div class="q-sign-stage lg">
+        ${cur.target.svg}
       </div>
       <p style="text-align:center;font-weight:700;margin:0 0 18px;font-size:1.05rem;">
         ${biText('この標識・標示の正しい意味はどれですか？', '这个日本道路标志/标线的正确含义是哪一项？', langMode)}
@@ -6973,8 +7110,8 @@ function renderSignQuiz(quiz, langMode) {
           }
           return `
             <button type="button" class="choice-btn ${cls}" data-action="pick-sign-choice" data-id="${c.id}" ${picked ? 'disabled' : ''}>
-              <div class="sign-name-ja" lang="ja">${escapeHtml(c.ja)}</div>
-              <div class="sign-name-zh" lang="zh-CN">${escapeHtml(c.zh)}</div>
+              ${langMode !== 'zh' ? `<div class="sign-name-ja" lang="ja">${escapeHtml(c.ja)}</div>` : ''}
+              ${langMode !== 'ja' ? `<div class="sign-name-zh" lang="zh-CN" ${langMode === 'zh' ? 'style="font-size:0.95rem;color:var(--ink-primary);"' : ''}>${escapeHtml(c.zh)}</div>` : ''}
             </button>
           `;
         }).join('')}
@@ -6983,9 +7120,9 @@ function renderSignQuiz(quiz, langMode) {
       ${picked ? `
         <div class="explanation-box ${picked === cur.target.id ? 'is-correct' : 'is-wrong'}">
           <div class="exp-body">
-            ${renderBilingualBlock(cur.target.descJa, cur.target.descZh, langMode, { peek: true })}
+            ${renderBilingualBlock(cur.target.descJa, cur.target.descZh, langMode, { peek: false })}
           </div>
-          ${cur.target.tipZh ? `<div style="margin-top:8px;font-size:0.86rem;color:var(--warn);font-weight:600;">💡 ${escapeHtml(cur.target.tipZh)}</div>` : ''}
+          ${langMode !== 'ja' && cur.target.tipZh ? `<div style="margin-top:8px;font-size:0.86rem;color:var(--warn);font-weight:600;" lang="zh-CN">💡 ${escapeHtml(cur.target.tipZh)}</div>` : ''}
         </div>
         <div class="study-footer" style="justify-content:flex-end;">
           <button type="button" class="btn btn-primary" data-action="next-sign-quiz">${quiz.index + 1 < quiz.items.length ? biText('次へ', '下一题', langMode) + ' →' : biText('結果を見る', '查看得分', langMode)}</button>
@@ -6994,9 +7131,38 @@ function renderSignQuiz(quiz, langMode) {
     </div>
   `;
 }
+function renderGlossaryRowsHtml(queryRaw, langMode) {
+  const q = (queryRaw || '').trim().toLowerCase();
+  const rows = GLOSSARY_TERMS.filter(t => {
+    if (!q) return true;
+    return (
+      t.ja.toLowerCase().includes(q) ||
+      t.kana.toLowerCase().includes(q) ||
+      t.zh.toLowerCase().includes(q) ||
+      t.note.toLowerCase().includes(q)
+    );
+  });
+
+  if (rows.length === 0) {
+    return `
+      <tr>
+        <td colspan="3" style="text-align:center;padding:28px;color:var(--ink-secondary);">
+          ${uiLabel('該当する用語が見つかりませんでした。', '未找到匹配的交通用语，请更换关键词。', langMode)}
+        </td>
+      </tr>
+    `;
+  }
+
+  return rows.map(t => `
+    <tr>
+      <td><strong lang="ja">${escapeHtml(t.ja)}</strong><span class="glossary-kana" lang="ja">${escapeHtml(t.kana)}</span></td>
+      <td lang="zh-CN" style="font-weight:600;color:var(--accent);">${escapeHtml(t.zh)}</td>
+      <td lang="zh-CN" style="color:var(--ink-secondary);">${escapeHtml(t.note)}</td>
+    </tr>
+  `).join('');
+}
 function renderCheatsheet(uiState, langMode) {
   const sub = uiState.cheatTab || 'numbers';
-  const glossSearch = (uiState.glossSearch || '').trim().toLowerCase();
 
   return `
     <div class="section-header">
@@ -7008,10 +7174,10 @@ function renderCheatsheet(uiState, langMode) {
 
     <div class="toolbar-row">
       <div class="filter-tabs">
-        <button type="button" id="cheat-tab-numbers" class="filter-tab ${sub === 'numbers' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="numbers">${uiLabel('必背数字まとめ', '必背数字表', langMode)}</button>
-        <button type="button" id="cheat-tab-diffs" class="filter-tab ${sub === 'diffs' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="diffs">${uiLabel('日中ルール相違', '中日交规差异', langMode)}</button>
-        <button type="button" id="cheat-tab-glossary" class="filter-tab ${sub === 'glossary' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="glossary">${uiLabel('交通用語辞典', '交规日语词典', langMode)}</button>
-        <button type="button" id="cheat-tab-guide" class="filter-tab ${sub === 'guide' ? 'active' : ''}" data-action="set-cheat-tab" data-sub="guide">${uiLabel('2025/26外免切替ガイド', '换照与实技指南', langMode)}</button>
+        <button type="button" id="cheat-tab-numbers" class="filter-tab ${sub === 'numbers' ? 'active' : ''}" aria-pressed="${sub === 'numbers'}" data-action="set-cheat-tab" data-sub="numbers">${uiLabel('重要数値まとめ', '必背数字表', langMode)}</button>
+        <button type="button" id="cheat-tab-diffs" class="filter-tab ${sub === 'diffs' ? 'active' : ''}" aria-pressed="${sub === 'diffs'}" data-action="set-cheat-tab" data-sub="diffs">${uiLabel('日中ルール相違', '中日交规差异', langMode)}</button>
+        <button type="button" id="cheat-tab-glossary" class="filter-tab ${sub === 'glossary' ? 'active' : ''}" aria-pressed="${sub === 'glossary'}" data-action="set-cheat-tab" data-sub="glossary">${uiLabel('交通用語辞典', '交规日语词典', langMode)}</button>
+        <button type="button" id="cheat-tab-guide" class="filter-tab ${sub === 'guide' ? 'active' : ''}" aria-pressed="${sub === 'guide'}" data-action="set-cheat-tab" data-sub="guide">${uiLabel('2025/26外免切替ガイド', '换照与实技指南', langMode)}</button>
       </div>
     </div>
 
@@ -7063,17 +7229,8 @@ function renderCheatsheet(uiState, langMode) {
               <th>試験ポイント / 考点提示</th>
             </tr>
           </thead>
-          <tbody>
-            ${GLOSSARY_TERMS.filter(t => {
-              if (!glossSearch) return true;
-              return t.ja.includes(glossSearch) || t.kana.includes(glossSearch) || t.zh.includes(glossSearch) || t.note.includes(glossSearch);
-            }).map(t => `
-              <tr>
-                <td><strong lang="ja">${escapeHtml(t.ja)}</strong><span class="glossary-kana" lang="ja">${escapeHtml(t.kana)}</span></td>
-                <td lang="zh-CN" style="font-weight:600;color:var(--accent);">${escapeHtml(t.zh)}</td>
-                <td lang="zh-CN" style="color:var(--ink-secondary);">${escapeHtml(t.note)}</td>
-              </tr>
-            `).join('')}
+          <tbody id="glossary-tbody">
+            ${renderGlossaryRowsHtml(uiState.glossSearch, langMode)}
           </tbody>
         </table>
       </div>
@@ -7115,7 +7272,7 @@ function renderNotebook(uiState, langMode) {
   return `
     <div class="section-header">
       <div>
-        <h1 class="section-title">${biText('錯題ノート・お気に入り・学習記録', '错题本・收藏夹・数据管理', langMode)}</h1>
+        <h1 class="section-title">${biText('誤答ノート・お気に入り・学習記録', '错题本・收藏夹・数据管理', langMode)}</h1>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary btn-sm" data-action="export-data">${uiLabel('バックアップ出力', '导出学习进度', langMode)}</button>
@@ -7126,17 +7283,17 @@ function renderNotebook(uiState, langMode) {
 
     <div class="toolbar-row">
       <div class="filter-tabs">
-        <button type="button" class="filter-tab ${sub === 'mistakes' ? 'active' : ''}" data-action="set-note-tab" data-sub="mistakes">
-          ${uiLabel('錯題ノート', '错题本', langMode)} (${mistakeQs.length})
+        <button type="button" class="filter-tab ${sub === 'mistakes' ? 'active' : ''}" aria-pressed="${sub === 'mistakes'}" data-action="set-note-tab" data-sub="mistakes">
+          ${uiLabel('誤答ノート', '错题本', langMode)} (${mistakeQs.length})
         </button>
-        <button type="button" class="filter-tab ${sub === 'bookmarks' ? 'active' : ''}" data-action="set-note-tab" data-sub="bookmarks">
+        <button type="button" class="filter-tab ${sub === 'bookmarks' ? 'active' : ''}" aria-pressed="${sub === 'bookmarks'}" data-action="set-note-tab" data-sub="bookmarks">
           ${uiLabel('お気に入り', '收藏夹', langMode)} (${bookmarkQs.length})
         </button>
       </div>
       ${sub === 'mistakes' && mistakeQs.length > 0 ? `
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-primary btn-sm" data-action="start-practice" data-type="mistakes">
-            ${biText('錯題をまとめて練習', '一键重练全部错题', langMode)}
+            ${biText('誤答をまとめて練習', '一键重练全部错题', langMode)}
           </button>
           <button type="button" class="btn btn-danger-outline btn-sm" data-action="clear-mistakes">
             ${uiLabel('すべてクリア', '清空错题本', langMode)}
@@ -7159,12 +7316,14 @@ function renderQuestionList(list, mode, langMode) {
     return `
       <div class="empty-state">
         <p>${mode === 'mistakes'
-          ? uiLabel('現在、錯題ノートは空です。間違えた問題はここに自動保存されます。', '目前错题本为空。刷题或模拟考答错的题目会自动收录在这里。', langMode)
+          ? uiLabel('現在、誤答ノートは空です。間違えた問題はここに自動保存されます。', '目前错题本为空。刷题或模拟考答错的题目会自动收录在这里。', langMode)
           : uiLabel('お気に入り登録された問題はまだありません。練習画面の「☆」ボタンで保存できます。', '还没有收藏题目。做题时点击右上角「☆」或按 B 键即可加入收藏。', langMode)}
         </p>
       </div>
     `;
   }
+
+  const keyLabel = langMode === 'zh' ? '正确答案' : '正解';
 
   return `
     <div class="review-list">
@@ -7172,12 +7331,12 @@ function renderQuestionList(list, mode, langMode) {
         const cat = CATEGORY_MAP[q.category];
         const sign = q.signId ? SIGN_MAP[q.signId] : null;
         return `
-          <div class="review-item ${mode === 'mistakes' ? 'wrong' : ''} mode-${langMode}">
+          <div class="review-item ${mode === 'mistakes' ? 'wrong' : ''} mode-${escapeHtml(langMode)}">
             <div class="q-header" style="margin-bottom:10px;">
               <div class="q-badges">
                 <span class="pill pill-id">${q.id}</span>
                 <span class="pill pill-cat">${langMode === 'zh' ? escapeHtml(cat.zh) : escapeHtml(cat.ja)}</span>
-                <span class="pill" style="background:var(--bg-subtle);color:var(--ink-primary);">${langMode === 'zh' ? '正解' : '正解'}: ${q.answer ? '○' : '×'}</span>
+                <span class="pill" style="background:var(--bg-subtle);color:var(--ink-primary);">${keyLabel}: ${q.answer ? '○' : '×'}</span>
               </div>
               <div class="q-tools">
                 ${mode === 'mistakes'
@@ -7223,7 +7382,8 @@ const ui = {
   cheatTab: 'numbers',
   glossSearch: '',
   noteTab: 'mistakes',
-  modal: null
+  modal: null,
+  lastFocusedBeforeModal: null
 };
 
 let toastTimer = null;
@@ -7232,6 +7392,11 @@ function showToast(msg) {
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function syncDocumentLang() {
+  const mode = store.getState().langMode;
+  document.documentElement.lang = mode === 'ja' ? 'ja' : 'zh-CN';
 }
 
 function renderModal() {
@@ -7243,9 +7408,9 @@ function renderModal() {
   const langMode = store.getState().langMode;
   const m = ui.modal;
   modalRoot.innerHTML = `
-    <div class="modal-backdrop" data-action="modal-cancel">
-      <div class="modal-dialog" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
-        <h3 class="modal-title">${biText(m.titleJa, m.titleZh, langMode)}</h3>
+    <div class="modal-backdrop">
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-dialog-title">
+        <h3 id="modal-dialog-title" class="modal-title">${biText(m.titleJa, m.titleZh, langMode)}</h3>
         <div class="modal-body">
           ${langMode !== 'zh' ? `<div lang="ja">${escapeHtml(m.msgJa)}</div>` : ''}
           ${langMode !== 'ja' ? `<div lang="zh-CN" style="margin-top:${langMode === 'bi' ? '6px' : '0'};">${escapeHtml(m.msgZh)}</div>` : ''}
@@ -7261,16 +7426,25 @@ function renderModal() {
       </div>
     </div>
   `;
+  requestAnimationFrame(() => {
+    document.getElementById('btn-modal-confirm')?.focus();
+  });
 }
 
 function openConfirmModal(opts) {
+  ui.lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   ui.modal = opts;
   renderModal();
 }
 
 function closeConfirmModal() {
+  const prev = ui.lastFocusedBeforeModal;
   ui.modal = null;
+  ui.lastFocusedBeforeModal = null;
   renderModal();
+  if (prev && prev.isConnected) {
+    prev.focus();
+  }
 }
 
 function stopMockTimer() {
@@ -7280,33 +7454,45 @@ function stopMockTimer() {
   }
 }
 
+function syncMockElapsed() {
+  if (!ui.mock || ui.mock.submitted) return;
+  ui.mock.elapsedSec = Math.max(0, Math.floor((Date.now() - ui.mock.startedAt) / 1000));
+  const remaining = Math.max(0, ui.mock.timeLimitSec - ui.mock.elapsedSec);
+  const timerNode = document.getElementById('exam-timer-display');
+  if (timerNode) {
+    timerNode.textContent = `⏱ ${formatDuration(remaining)}`;
+    timerNode.classList.toggle('urgent', remaining <= 180);
+  }
+  if (remaining <= 0) {
+    finishMockExam(true);
+  }
+}
+
 function startMockTimer() {
   stopMockTimer();
-  ui.mockTimerId = setInterval(() => {
-    if (!ui.mock || ui.mock.submitted) {
-      stopMockTimer();
-      return;
-    }
-    ui.mock.elapsedSec += 1;
-    const remaining = Math.max(0, ui.mock.timeLimitSec - ui.mock.elapsedSec);
-    const timerNode = document.getElementById('exam-timer-display');
-    if (timerNode) {
-      timerNode.textContent = `⏱ ${formatDuration(remaining)}`;
-      timerNode.classList.toggle('urgent', remaining <= 180);
-    }
-    if (remaining <= 0) {
-      finishMockExam(true);
-    }
-  }, 1000);
+  ui.mockTimerId = setInterval(syncMockElapsed, 1000);
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ui.mock && !ui.mock.submitted) {
+    syncMockElapsed();
+  }
+});
 
 function finishMockExam(timeUp = false) {
   if (!ui.mock || ui.mock.submitted) return;
   stopMockTimer();
+  closeConfirmModal();
 
   const exam = ui.mock;
+  exam.elapsedSec = Math.min(
+    exam.timeLimitSec,
+    Math.max(0, Math.floor((Date.now() - exam.startedAt) / 1000))
+  );
+
   let correct = 0;
   const categoryStats = {};
+  const batchEntries = [];
 
   for (const q of exam.questions) {
     const ans = exam.answers[q.id];
@@ -7319,9 +7505,10 @@ function finishMockExam(timeUp = false) {
     categoryStats[q.category].total++;
     if (isCorrect) categoryStats[q.category].correct++;
 
-    // Record answered or unanswered (unanswered counts as wrong in exam)
-    store.recordAnswer(q.id, isCorrect);
+    batchEntries.push({ qid: q.id, isCorrect });
   }
+
+  store.recordAnswers(batchEntries);
 
   const passed = correct >= exam.passScore;
   const result = {
@@ -7350,9 +7537,8 @@ function startPractice(opts) {
   ui.practice = {
     ...deck,
     index: 0,
-    currentAnswer: null,
+    answersByIndex: {},
     peek: false,
-    results: [],
     finished: false
   };
   ui.tab = 'practice';
@@ -7362,12 +7548,14 @@ function startPractice(opts) {
 
 function startMock(mode) {
   stopMockTimer();
+  closeConfirmModal();
   const examData = mode === '15' ? buildSprintMockExam() : buildOfficialMockExam();
   ui.mock = {
     ...examData,
     index: 0,
     answers: {},
     flags: new Set(),
+    startedAt: Date.now(),
     elapsedSec: 0,
     peek: false,
     submitted: false,
@@ -7381,6 +7569,7 @@ function startMock(mode) {
 }
 
 function render() {
+  syncDocumentLang();
   const langMode = store.getState().langMode;
   const navTab = ui.tab === 'practice' ? 'home' : ui.tab;
   headerEl.innerHTML = renderHeader(navTab, langMode);
@@ -7411,7 +7600,13 @@ function render() {
 
 // Event Delegation for clicks
 document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-action]');
+  // Backdrop click dismisses modal without blocking button clicks inside .modal-dialog
+  if (e.target instanceof Element && e.target.classList.contains('modal-backdrop')) {
+    closeConfirmModal();
+    return;
+  }
+
+  const btn = e.target instanceof Element ? e.target.closest('[data-action]') : null;
   if (!btn) return;
   const action = btn.dataset.action;
 
@@ -7436,7 +7631,6 @@ document.addEventListener('click', e => {
 
   if (action === 'nav') {
     const target = btn.dataset.tab;
-    // Warn if leaving an active in-progress mock exam
     if (ui.tab === 'mock' && ui.mock && !ui.mock.submitted && target !== 'mock') {
       openConfirmModal({
         titleJa: '模擬試験を中断しますか？',
@@ -7483,16 +7677,17 @@ document.addEventListener('click', e => {
 
   if (action === 'practice-session-wrongs') {
     if (!ui.practice) return;
-    const wrongQs = ui.practice.results.filter(r => !r.correct).map(r => r.question);
+    const wrongQs = Object.values(ui.practice.answersByIndex || {})
+      .filter(r => !r.correct)
+      .map(r => r.question);
     ui.practice = {
       type: 'review-wrong',
       titleJa: '今回の誤答 集中復習',
       titleZh: '本次错题集中复盘',
       questions: wrongQs,
       index: 0,
-      currentAnswer: null,
+      answersByIndex: {},
       peek: false,
-      results: [],
       finished: false
     };
     render();
@@ -7500,12 +7695,15 @@ document.addEventListener('click', e => {
   }
 
   if (action === 'answer-practice') {
-    if (!ui.practice || ui.practice.currentAnswer !== null) return;
+    if (!ui.practice || ui.practice.answersByIndex[ui.practice.index]) return;
     const val = btn.dataset.val === 'true';
     const q = ui.practice.questions[ui.practice.index];
     const correct = val === q.answer;
-    ui.practice.currentAnswer = val;
-    ui.practice.results.push({ question: q, userAnswer: val, correct });
+    ui.practice.answersByIndex[ui.practice.index] = {
+      question: q,
+      userAnswer: val,
+      correct
+    };
     store.recordAnswer(q.id, correct);
     render();
     return;
@@ -7515,7 +7713,6 @@ document.addEventListener('click', e => {
     if (!ui.practice) return;
     if (ui.practice.index + 1 < ui.practice.questions.length) {
       ui.practice.index += 1;
-      ui.practice.currentAnswer = null;
       ui.practice.peek = false;
     } else {
       ui.practice.finished = true;
@@ -7528,7 +7725,6 @@ document.addEventListener('click', e => {
   if (action === 'practice-prev') {
     if (!ui.practice || ui.practice.index === 0) return;
     ui.practice.index -= 1;
-    ui.practice.currentAnswer = null;
     ui.practice.peek = false;
     render();
     return;
@@ -7551,23 +7747,23 @@ document.addEventListener('click', e => {
 
   if (action === 'remove-mistake') {
     store.removeMistake(btn.dataset.qid);
-    showToast('✓ 錯題ノートから外しました / 已移出错题本');
+    showToast('✓ 誤答ノートから外しました / 已移出错题本');
     render();
     return;
   }
 
   if (action === 'clear-mistakes') {
     openConfirmModal({
-      titleJa: '錯題ノートをクリア',
+      titleJa: '誤答ノートをクリア',
       titleZh: '清空错题本',
-      msgJa: '錯題ノートに登録されたすべての問題を消去しますか？',
+      msgJa: '誤答ノートに登録されたすべての問題を消去しますか？',
       msgZh: '确定要清空错题本中的全部题目吗？',
       confirmJa: 'クリアする',
       confirmZh: '确认清空',
       danger: true,
       onConfirm: () => {
         store.clearMistakes();
-        showToast('錯題ノートをクリアしました / 已清空错题本');
+        showToast('誤答ノートをクリアしました / 已清空错题本');
         render();
       }
     });
@@ -7739,7 +7935,7 @@ document.addEventListener('click', e => {
     a.href = url;
     a.download = `gaimen-kirikae-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('バックアップを保存しました / 已导出进度备份');
     return;
   }
@@ -7753,7 +7949,7 @@ document.addEventListener('click', e => {
     openConfirmModal({
       titleJa: '学習データをリセット',
       titleZh: '重置全部学习数据',
-      msgJa: 'すべての学習履歴・錯題ノート・模擬試験結果を完全にリセットしますか？',
+      msgJa: 'すべての学習履歴・誤答ノート・模擬試験結果を完全にリセットしますか？',
       msgZh: '此操作将清除所有刷题进度、错题本、收藏夹和模拟考记录，且无法撤销。',
       confirmJa: 'リセットする',
       confirmZh: '确认重置',
@@ -7767,27 +7963,36 @@ document.addEventListener('click', e => {
   }
 });
 
-// Live search inputs (preserve focus & cursor position)
-document.addEventListener('input', e => {
-  const el = e.target;
+// CJK IME-safe live search: update only result containers without touching <input>
+function applyLiveSearch(el) {
+  const langMode = store.getState().langMode;
   if (el.dataset.action === 'search-signs') {
     ui.signSearch = el.value;
-    const pos = el.selectionStart;
-    render();
-    const next = document.getElementById('sign-search-input');
-    if (next) {
-      next.focus();
-      next.setSelectionRange(pos, pos);
+    const container = document.getElementById('signs-grid-container');
+    if (container) {
+      container.innerHTML = renderSignsGridHtml(ui.signGroup, ui.signSearch, langMode);
     }
   } else if (el.dataset.action === 'search-glossary') {
     ui.glossSearch = el.value;
-    const pos = el.selectionStart;
-    render();
-    const next = document.getElementById('glossary-search-input');
-    if (next) {
-      next.focus();
-      next.setSelectionRange(pos, pos);
+    const tbody = document.getElementById('glossary-tbody');
+    if (tbody) {
+      tbody.innerHTML = renderGlossaryRowsHtml(ui.glossSearch, langMode);
     }
+  }
+}
+
+document.addEventListener('input', e => {
+  if (e.isComposing) return;
+  const el = e.target;
+  if (el instanceof HTMLInputElement && (el.dataset.action === 'search-signs' || el.dataset.action === 'search-glossary')) {
+    applyLiveSearch(el);
+  }
+});
+
+document.addEventListener('compositionend', e => {
+  const el = e.target;
+  if (el instanceof HTMLInputElement && (el.dataset.action === 'search-signs' || el.dataset.action === 'search-glossary')) {
+    applyLiveSearch(el);
   }
 });
 
@@ -7813,16 +8018,39 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       e.preventDefault();
       closeConfirmModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const dialog = modalRoot?.querySelector('.modal-dialog');
+      const focusables = dialog ? [...dialog.querySelectorAll('button:not([disabled])')] : [];
+      if (focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
     return;
   }
+
+  // Never hijack browser shortcuts (Cmd/Ctrl/Alt combos)
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
   const key = e.key.toLowerCase();
+  const isInteractiveFocused = Boolean(document.activeElement?.closest('button, a'));
 
   // Practice shortcuts
   if (ui.tab === 'practice' && ui.practice && !ui.practice.finished) {
     const q = ui.practice.questions[ui.practice.index];
-    if (ui.practice.currentAnswer === null) {
+    const hasAnswered = Boolean(ui.practice.answersByIndex[ui.practice.index]);
+
+    if (!hasAnswered) {
       if (key === 'o' || key === 'arrowleft' || key === '1') {
         e.preventDefault();
         document.getElementById('btn-ans-true')?.click();
@@ -7830,14 +8058,15 @@ document.addEventListener('keydown', e => {
         e.preventDefault();
         document.getElementById('btn-ans-false')?.click();
       }
-    } else if (key === 'enter' || key === ' ') {
+    } else if ((key === 'enter' || key === ' ') && !isInteractiveFocused) {
       e.preventDefault();
       document.getElementById('btn-practice-next')?.click();
     }
 
     if (key === 'b' && q) {
       e.preventDefault();
-      store.toggleBookmark(q.id);
+      const saved = store.toggleBookmark(q.id);
+      showToast(saved ? '★ お気に入りに保存しました / 已加入收藏夹' : 'お気に入りから外しました / 已取消收藏');
       render();
     } else if (key === 't' && store.getState().langMode !== 'bi') {
       e.preventDefault();
@@ -7858,7 +8087,7 @@ document.addEventListener('keydown', e => {
       e.preventDefault();
       ui.mock.answers[q.id] = false;
       render();
-    } else if (key === 'arrowright' || key === 'enter') {
+    } else if (key === 'arrowright' || (key === 'enter' && !isInteractiveFocused)) {
       e.preventDefault();
       if (ui.mock.index + 1 < ui.mock.questions.length) {
         ui.mock.index += 1;

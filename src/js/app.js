@@ -13,7 +13,9 @@ import {
   renderMockActive,
   renderMockResult,
   renderSignsView,
+  renderSignsGridHtml,
   renderCheatsheet,
+  renderGlossaryRowsHtml,
   renderNotebook
 } from './render-views.js';
 import { formatDuration, escapeHtml, biText } from './i18n.js';
@@ -36,7 +38,8 @@ const ui = {
   cheatTab: 'numbers',
   glossSearch: '',
   noteTab: 'mistakes',
-  modal: null
+  modal: null,
+  lastFocusedBeforeModal: null
 };
 
 let toastTimer = null;
@@ -45,6 +48,11 @@ function showToast(msg) {
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function syncDocumentLang() {
+  const mode = store.getState().langMode;
+  document.documentElement.lang = mode === 'ja' ? 'ja' : 'zh-CN';
 }
 
 function renderModal() {
@@ -56,9 +64,9 @@ function renderModal() {
   const langMode = store.getState().langMode;
   const m = ui.modal;
   modalRoot.innerHTML = `
-    <div class="modal-backdrop" data-action="modal-cancel">
-      <div class="modal-dialog" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
-        <h3 class="modal-title">${biText(m.titleJa, m.titleZh, langMode)}</h3>
+    <div class="modal-backdrop">
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-dialog-title">
+        <h3 id="modal-dialog-title" class="modal-title">${biText(m.titleJa, m.titleZh, langMode)}</h3>
         <div class="modal-body">
           ${langMode !== 'zh' ? `<div lang="ja">${escapeHtml(m.msgJa)}</div>` : ''}
           ${langMode !== 'ja' ? `<div lang="zh-CN" style="margin-top:${langMode === 'bi' ? '6px' : '0'};">${escapeHtml(m.msgZh)}</div>` : ''}
@@ -74,16 +82,25 @@ function renderModal() {
       </div>
     </div>
   `;
+  requestAnimationFrame(() => {
+    document.getElementById('btn-modal-confirm')?.focus();
+  });
 }
 
 function openConfirmModal(opts) {
+  ui.lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   ui.modal = opts;
   renderModal();
 }
 
 function closeConfirmModal() {
+  const prev = ui.lastFocusedBeforeModal;
   ui.modal = null;
+  ui.lastFocusedBeforeModal = null;
   renderModal();
+  if (prev && prev.isConnected) {
+    prev.focus();
+  }
 }
 
 function stopMockTimer() {
@@ -93,33 +110,45 @@ function stopMockTimer() {
   }
 }
 
+function syncMockElapsed() {
+  if (!ui.mock || ui.mock.submitted) return;
+  ui.mock.elapsedSec = Math.max(0, Math.floor((Date.now() - ui.mock.startedAt) / 1000));
+  const remaining = Math.max(0, ui.mock.timeLimitSec - ui.mock.elapsedSec);
+  const timerNode = document.getElementById('exam-timer-display');
+  if (timerNode) {
+    timerNode.textContent = `⏱ ${formatDuration(remaining)}`;
+    timerNode.classList.toggle('urgent', remaining <= 180);
+  }
+  if (remaining <= 0) {
+    finishMockExam(true);
+  }
+}
+
 function startMockTimer() {
   stopMockTimer();
-  ui.mockTimerId = setInterval(() => {
-    if (!ui.mock || ui.mock.submitted) {
-      stopMockTimer();
-      return;
-    }
-    ui.mock.elapsedSec += 1;
-    const remaining = Math.max(0, ui.mock.timeLimitSec - ui.mock.elapsedSec);
-    const timerNode = document.getElementById('exam-timer-display');
-    if (timerNode) {
-      timerNode.textContent = `⏱ ${formatDuration(remaining)}`;
-      timerNode.classList.toggle('urgent', remaining <= 180);
-    }
-    if (remaining <= 0) {
-      finishMockExam(true);
-    }
-  }, 1000);
+  ui.mockTimerId = setInterval(syncMockElapsed, 1000);
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ui.mock && !ui.mock.submitted) {
+    syncMockElapsed();
+  }
+});
 
 function finishMockExam(timeUp = false) {
   if (!ui.mock || ui.mock.submitted) return;
   stopMockTimer();
+  closeConfirmModal();
 
   const exam = ui.mock;
+  exam.elapsedSec = Math.min(
+    exam.timeLimitSec,
+    Math.max(0, Math.floor((Date.now() - exam.startedAt) / 1000))
+  );
+
   let correct = 0;
   const categoryStats = {};
+  const batchEntries = [];
 
   for (const q of exam.questions) {
     const ans = exam.answers[q.id];
@@ -132,9 +161,10 @@ function finishMockExam(timeUp = false) {
     categoryStats[q.category].total++;
     if (isCorrect) categoryStats[q.category].correct++;
 
-    // Record answered or unanswered (unanswered counts as wrong in exam)
-    store.recordAnswer(q.id, isCorrect);
+    batchEntries.push({ qid: q.id, isCorrect });
   }
+
+  store.recordAnswers(batchEntries);
 
   const passed = correct >= exam.passScore;
   const result = {
@@ -163,9 +193,8 @@ function startPractice(opts) {
   ui.practice = {
     ...deck,
     index: 0,
-    currentAnswer: null,
+    answersByIndex: {},
     peek: false,
-    results: [],
     finished: false
   };
   ui.tab = 'practice';
@@ -175,12 +204,14 @@ function startPractice(opts) {
 
 function startMock(mode) {
   stopMockTimer();
+  closeConfirmModal();
   const examData = mode === '15' ? buildSprintMockExam() : buildOfficialMockExam();
   ui.mock = {
     ...examData,
     index: 0,
     answers: {},
     flags: new Set(),
+    startedAt: Date.now(),
     elapsedSec: 0,
     peek: false,
     submitted: false,
@@ -194,6 +225,7 @@ function startMock(mode) {
 }
 
 function render() {
+  syncDocumentLang();
   const langMode = store.getState().langMode;
   const navTab = ui.tab === 'practice' ? 'home' : ui.tab;
   headerEl.innerHTML = renderHeader(navTab, langMode);
@@ -224,7 +256,13 @@ function render() {
 
 // Event Delegation for clicks
 document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-action]');
+  // Backdrop click dismisses modal without blocking button clicks inside .modal-dialog
+  if (e.target instanceof Element && e.target.classList.contains('modal-backdrop')) {
+    closeConfirmModal();
+    return;
+  }
+
+  const btn = e.target instanceof Element ? e.target.closest('[data-action]') : null;
   if (!btn) return;
   const action = btn.dataset.action;
 
@@ -249,7 +287,6 @@ document.addEventListener('click', e => {
 
   if (action === 'nav') {
     const target = btn.dataset.tab;
-    // Warn if leaving an active in-progress mock exam
     if (ui.tab === 'mock' && ui.mock && !ui.mock.submitted && target !== 'mock') {
       openConfirmModal({
         titleJa: '模擬試験を中断しますか？',
@@ -296,16 +333,17 @@ document.addEventListener('click', e => {
 
   if (action === 'practice-session-wrongs') {
     if (!ui.practice) return;
-    const wrongQs = ui.practice.results.filter(r => !r.correct).map(r => r.question);
+    const wrongQs = Object.values(ui.practice.answersByIndex || {})
+      .filter(r => !r.correct)
+      .map(r => r.question);
     ui.practice = {
       type: 'review-wrong',
       titleJa: '今回の誤答 集中復習',
       titleZh: '本次错题集中复盘',
       questions: wrongQs,
       index: 0,
-      currentAnswer: null,
+      answersByIndex: {},
       peek: false,
-      results: [],
       finished: false
     };
     render();
@@ -313,12 +351,15 @@ document.addEventListener('click', e => {
   }
 
   if (action === 'answer-practice') {
-    if (!ui.practice || ui.practice.currentAnswer !== null) return;
+    if (!ui.practice || ui.practice.answersByIndex[ui.practice.index]) return;
     const val = btn.dataset.val === 'true';
     const q = ui.practice.questions[ui.practice.index];
     const correct = val === q.answer;
-    ui.practice.currentAnswer = val;
-    ui.practice.results.push({ question: q, userAnswer: val, correct });
+    ui.practice.answersByIndex[ui.practice.index] = {
+      question: q,
+      userAnswer: val,
+      correct
+    };
     store.recordAnswer(q.id, correct);
     render();
     return;
@@ -328,7 +369,6 @@ document.addEventListener('click', e => {
     if (!ui.practice) return;
     if (ui.practice.index + 1 < ui.practice.questions.length) {
       ui.practice.index += 1;
-      ui.practice.currentAnswer = null;
       ui.practice.peek = false;
     } else {
       ui.practice.finished = true;
@@ -341,7 +381,6 @@ document.addEventListener('click', e => {
   if (action === 'practice-prev') {
     if (!ui.practice || ui.practice.index === 0) return;
     ui.practice.index -= 1;
-    ui.practice.currentAnswer = null;
     ui.practice.peek = false;
     render();
     return;
@@ -364,23 +403,23 @@ document.addEventListener('click', e => {
 
   if (action === 'remove-mistake') {
     store.removeMistake(btn.dataset.qid);
-    showToast('✓ 錯題ノートから外しました / 已移出错题本');
+    showToast('✓ 誤答ノートから外しました / 已移出错题本');
     render();
     return;
   }
 
   if (action === 'clear-mistakes') {
     openConfirmModal({
-      titleJa: '錯題ノートをクリア',
+      titleJa: '誤答ノートをクリア',
       titleZh: '清空错题本',
-      msgJa: '錯題ノートに登録されたすべての問題を消去しますか？',
+      msgJa: '誤答ノートに登録されたすべての問題を消去しますか？',
       msgZh: '确定要清空错题本中的全部题目吗？',
       confirmJa: 'クリアする',
       confirmZh: '确认清空',
       danger: true,
       onConfirm: () => {
         store.clearMistakes();
-        showToast('錯題ノートをクリアしました / 已清空错题本');
+        showToast('誤答ノートをクリアしました / 已清空错题本');
         render();
       }
     });
@@ -552,7 +591,7 @@ document.addEventListener('click', e => {
     a.href = url;
     a.download = `gaimen-kirikae-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('バックアップを保存しました / 已导出进度备份');
     return;
   }
@@ -566,7 +605,7 @@ document.addEventListener('click', e => {
     openConfirmModal({
       titleJa: '学習データをリセット',
       titleZh: '重置全部学习数据',
-      msgJa: 'すべての学習履歴・錯題ノート・模擬試験結果を完全にリセットしますか？',
+      msgJa: 'すべての学習履歴・誤答ノート・模擬試験結果を完全にリセットしますか？',
       msgZh: '此操作将清除所有刷题进度、错题本、收藏夹和模拟考记录，且无法撤销。',
       confirmJa: 'リセットする',
       confirmZh: '确认重置',
@@ -580,27 +619,36 @@ document.addEventListener('click', e => {
   }
 });
 
-// Live search inputs (preserve focus & cursor position)
-document.addEventListener('input', e => {
-  const el = e.target;
+// CJK IME-safe live search: update only result containers without touching <input>
+function applyLiveSearch(el) {
+  const langMode = store.getState().langMode;
   if (el.dataset.action === 'search-signs') {
     ui.signSearch = el.value;
-    const pos = el.selectionStart;
-    render();
-    const next = document.getElementById('sign-search-input');
-    if (next) {
-      next.focus();
-      next.setSelectionRange(pos, pos);
+    const container = document.getElementById('signs-grid-container');
+    if (container) {
+      container.innerHTML = renderSignsGridHtml(ui.signGroup, ui.signSearch, langMode);
     }
   } else if (el.dataset.action === 'search-glossary') {
     ui.glossSearch = el.value;
-    const pos = el.selectionStart;
-    render();
-    const next = document.getElementById('glossary-search-input');
-    if (next) {
-      next.focus();
-      next.setSelectionRange(pos, pos);
+    const tbody = document.getElementById('glossary-tbody');
+    if (tbody) {
+      tbody.innerHTML = renderGlossaryRowsHtml(ui.glossSearch, langMode);
     }
+  }
+}
+
+document.addEventListener('input', e => {
+  if (e.isComposing) return;
+  const el = e.target;
+  if (el instanceof HTMLInputElement && (el.dataset.action === 'search-signs' || el.dataset.action === 'search-glossary')) {
+    applyLiveSearch(el);
+  }
+});
+
+document.addEventListener('compositionend', e => {
+  const el = e.target;
+  if (el instanceof HTMLInputElement && (el.dataset.action === 'search-signs' || el.dataset.action === 'search-glossary')) {
+    applyLiveSearch(el);
   }
 });
 
@@ -626,16 +674,39 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       e.preventDefault();
       closeConfirmModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const dialog = modalRoot?.querySelector('.modal-dialog');
+      const focusables = dialog ? [...dialog.querySelectorAll('button:not([disabled])')] : [];
+      if (focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
     return;
   }
+
+  // Never hijack browser shortcuts (Cmd/Ctrl/Alt combos)
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
   const key = e.key.toLowerCase();
+  const isInteractiveFocused = Boolean(document.activeElement?.closest('button, a'));
 
   // Practice shortcuts
   if (ui.tab === 'practice' && ui.practice && !ui.practice.finished) {
     const q = ui.practice.questions[ui.practice.index];
-    if (ui.practice.currentAnswer === null) {
+    const hasAnswered = Boolean(ui.practice.answersByIndex[ui.practice.index]);
+
+    if (!hasAnswered) {
       if (key === 'o' || key === 'arrowleft' || key === '1') {
         e.preventDefault();
         document.getElementById('btn-ans-true')?.click();
@@ -643,14 +714,15 @@ document.addEventListener('keydown', e => {
         e.preventDefault();
         document.getElementById('btn-ans-false')?.click();
       }
-    } else if (key === 'enter' || key === ' ') {
+    } else if ((key === 'enter' || key === ' ') && !isInteractiveFocused) {
       e.preventDefault();
       document.getElementById('btn-practice-next')?.click();
     }
 
     if (key === 'b' && q) {
       e.preventDefault();
-      store.toggleBookmark(q.id);
+      const saved = store.toggleBookmark(q.id);
+      showToast(saved ? '★ お気に入りに保存しました / 已加入收藏夹' : 'お気に入りから外しました / 已取消收藏');
       render();
     } else if (key === 't' && store.getState().langMode !== 'bi') {
       e.preventDefault();
@@ -671,7 +743,7 @@ document.addEventListener('keydown', e => {
       e.preventDefault();
       ui.mock.answers[q.id] = false;
       render();
-    } else if (key === 'arrowright' || key === 'enter') {
+    } else if (key === 'arrowright' || (key === 'enter' && !isInteractiveFocused)) {
       e.preventDefault();
       if (ui.mock.index + 1 < ui.mock.questions.length) {
         ui.mock.index += 1;
