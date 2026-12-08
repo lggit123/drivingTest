@@ -1,0 +1,19 @@
+{
+  "name": "gaimen-kirikae-practice",
+  "version": "1.0.0",
+  "description": "日本外免切替（外国免許切替）知識確認 50問新制 日中双语考试练习工具",
+  "type": "module",
+  "scripts": {
+    "dev": "npx -y serve -l 4173 .",
+    "validate": "node scripts/validate-bank.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs"
+  },
+  "keywords": [
+    "gaimen-kirikae",
+    "japan-driving-test",
+    "外免切替",
+    "日本驾照",
+    "道路交通法"
+  ],
+  "license": "MIT"
+}
